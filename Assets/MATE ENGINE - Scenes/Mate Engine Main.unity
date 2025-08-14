@@ -2139,7 +2139,7 @@ Light:
   serializedVersion: 11
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 0.99999195
+  m_Intensity: 0.9999921
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -3246,7 +3246,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 0.0000006460737
+  m_Intensity: 0.0000006353058
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -20057,7 +20057,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 0.0000012921474
+  m_Intensity: 0.0000012706116
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -21919,7 +21919,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 0.0000009691106
+  m_Intensity: 0.0000009529587
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -126836,7 +126836,7 @@ MonoBehaviour:
     groupID: avatar_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 0.99999195
+    fadeCurrentValue: 0.9999921
     fadeTarget: 1
     isFading: 1
     hasYSet: 0
@@ -126860,7 +126860,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 0.00000032303686
+    fadeCurrentValue: 0.0000003176529
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -126884,7 +126884,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 0.00000032303686
+    fadeCurrentValue: 0.0000003176529
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -126908,7 +126908,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 0.00000032303686
+    fadeCurrentValue: 0.0000003176529
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -132677,9 +132677,9 @@ MonoBehaviour:
   debug: 0
   parallelPrompts: -1
   dontDestroyOnLoad: 1
-  contextSize: 2024
+  contextSize: 8126
   batchSize: 512
-  model: Qwen3-0.6B-Q4_K_M.gguf
+  model: Qwen3-4B-Q4_K_M.gguf
   chatTemplate: qwen3
   lora: 
   loraWeights: 
@@ -132692,7 +132692,7 @@ MonoBehaviour:
   minContextLength: 0
   maxContextLength: 40960
   embeddingsOnly: 0
-  embeddingLength: 1024
+  embeddingLength: 2560
 --- !u!114 &8018179413771216032
 MonoBehaviour:
   m_ObjectHideFlags: 0
