@@ -822,6 +822,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 729955293}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &214894752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 214894753}
+  m_Layer: 0
+  m_Name: = ME Modding (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &214894753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214894752}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.62226206, y: 0.92986596, z: 0.5900655}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &218456561
 GameObject:
   m_ObjectHideFlags: 0
@@ -2139,7 +2170,7 @@ Light:
   serializedVersion: 11
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 0.9999921
+  m_Intensity: 0.9999982
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -3246,7 +3277,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 0.0000006353058
+  m_Intensity: 0.00000016283374
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -20057,7 +20088,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 0.0000012706116
+  m_Intensity: 0.0000003256675
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -21919,7 +21950,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 0.0000009529587
+  m_Intensity: 0.0000002442506
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -22175,7 +22206,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1382623601}
   m_Layer: 0
-  m_Name: = ME Modding
+  m_Name: = InDev
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24143,7 +24174,7 @@ MonoBehaviour:
   animator: {fileID: 5823227879768727422}
   SOUND_THRESHOLD: 0.2
   allowedApps: []
-  totalIdleAnimations: 16
+  totalIdleAnimations: 20
   IDLE_SWITCH_TIME: 10
   IDLE_TRANSITION_TIME: 1
   DANCE_CLIP_COUNT: 14
@@ -24192,9 +24223,13 @@ MonoBehaviour:
     hoverRadius: 0.08
     gizmoColor: {r: 0.407843, g: 0, b: 0.9811321, a: 1}
     voiceClips:
-    - {fileID: 8300000, guid: 0503b96a1deba7d4999c690bfda8c62d, type: 3}
-    - {fileID: 8300000, guid: 12d43b9bd2bce7e4bb21480737a75289, type: 3}
-    - {fileID: 8300000, guid: a11b9567942a319429e077e92ce422a5, type: 3}
+    - {fileID: 8300000, guid: cbb8fdb3755ef644a87f8abb317ae682, type: 3}
+    - {fileID: 8300000, guid: 25dbd611d820880448a33fcfa3bde5ae, type: 3}
+    - {fileID: 8300000, guid: 8bdf44593abcf7e48b87a176af8bdff9, type: 3}
+    - {fileID: 8300000, guid: fb39f7dbc19a6a84694d052ac58bce5b, type: 3}
+    - {fileID: 8300000, guid: e9f071c787c698b45af728160c93bf5a, type: 3}
+    - {fileID: 8300000, guid: 30bb54d4d55167b4a8a2eae727b859e1, type: 3}
+    - {fileID: 8300000, guid: fd0586658a42b144c837dda2d5fb0671, type: 3}
     hoverAnimation: {fileID: 7400000, guid: a5e8cc322431f4b43aa7762aab58f93d, type: 2}
     faceAnimation: {fileID: 7400000, guid: b8bab687ad1fe4544bb5a05a4c78e825, type: 2}
     enableHoverObject: 1
@@ -24216,9 +24251,13 @@ MonoBehaviour:
     hoverRadius: 0.06
     gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
     voiceClips:
-    - {fileID: 8300000, guid: 3111834b265af1444bbb8f866d1e5d2f, type: 3}
-    - {fileID: 8300000, guid: df6a9bf6a2119624ba42e29adad8ea83, type: 3}
-    - {fileID: 8300000, guid: 780403cc2ef954c459c41ecb4b277600, type: 3}
+    - {fileID: 8300000, guid: 049c447712a23b945a95f82b3950b2ca, type: 3}
+    - {fileID: 8300000, guid: 3a061f7c25bfa394f9ef2c91c54610e0, type: 3}
+    - {fileID: 8300000, guid: c96b77dee5e90b14186830c209672e8a, type: 3}
+    - {fileID: 8300000, guid: 6d1d0caadd08b764798bc16a468fac84, type: 3}
+    - {fileID: 8300000, guid: 9abede5681eea16419ec86bac9cbe1ef, type: 3}
+    - {fileID: 8300000, guid: b9ac9d5a22dade640bb1a19c2ef12e4c, type: 3}
+    - {fileID: 8300000, guid: f36a3e86c0c19fe408b548b3606569ce, type: 3}
     hoverAnimation: {fileID: 7400000, guid: b66f0269d52c2b140a5a7135e3a5df76, type: 2}
     faceAnimation: {fileID: 0}
     enableHoverObject: 0
@@ -24235,11 +24274,7 @@ MonoBehaviour:
     worldOffset: {x: 0, y: 0, z: 0}
     hoverRadius: 0.1
     gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
-    voiceClips:
-    - {fileID: 8300000, guid: 915617829e3fe354ab0fae7dc1cdcd86, type: 3}
-    - {fileID: 8300000, guid: ada3a74a5f4528c4e80fa6e4219a4511, type: 3}
-    - {fileID: 8300000, guid: d53d85d4407004141bd13fece130ee46, type: 3}
-    - {fileID: 8300000, guid: ee768ab1b58337548800696f718fe344, type: 3}
+    voiceClips: []
     hoverAnimation: {fileID: 0}
     faceAnimation: {fileID: 0}
     enableHoverObject: 0
@@ -24256,11 +24291,7 @@ MonoBehaviour:
     worldOffset: {x: 0, y: 0, z: 0}
     hoverRadius: 0.1
     gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
-    voiceClips:
-    - {fileID: 8300000, guid: 915617829e3fe354ab0fae7dc1cdcd86, type: 3}
-    - {fileID: 8300000, guid: ada3a74a5f4528c4e80fa6e4219a4511, type: 3}
-    - {fileID: 8300000, guid: d53d85d4407004141bd13fece130ee46, type: 3}
-    - {fileID: 8300000, guid: ee768ab1b58337548800696f718fe344, type: 3}
+    voiceClips: []
     hoverAnimation: {fileID: 0}
     faceAnimation: {fileID: 0}
     enableHoverObject: 0
@@ -25072,6 +25103,70 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1928981195
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1928981197}
+  - component: {fileID: 1928981196}
+  m_Layer: 0
+  m_Name: VoicePacks
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1928981196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1928981195}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52c4190c29bc3614d827987bee775b1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dragStartClip: {fileID: 8300000, guid: 1bcc26d5fd23e174d8ee9348287fa26b, type: 3}
+  dragStopClip: {fileID: 8300000, guid: 8d7615b008f1dd44896b205f2be80c9b, type: 3}
+  petRegionOverrides:
+  - regionName: Intimate Down
+    fallbackRegionIndex: 0
+    overrideVoiceClips: 1
+    voiceMapping: 0
+    voiceClips:
+    - {fileID: 8300000, guid: ecec0a226a29f1f4ab8945585b280fc9, type: 3}
+    - {fileID: 8300000, guid: ecec0a226a29f1f4ab8945585b280fc9, type: 3}
+    - {fileID: 8300000, guid: ecec0a226a29f1f4ab8945585b280fc9, type: 3}
+    overrideLayeredClips: 1
+    layeredMapping: 0
+    layeredClips: []
+  applyOnEnable: 1
+  revertOnDisable: 1
+  autoWatchForNewHandlers: 1
+  autoBindAnimator: 1
+  fixEmptyStateWhitelist: 1
+  watchInterval: 0.5
+--- !u!4 &1928981197
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1928981195}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.009787068, y: -0.31704494, z: 0.7252028}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -47209,7 +47304,7 @@ MonoBehaviour:
   animator: {fileID: 3413798298612318513}
   SOUND_THRESHOLD: 0.2
   allowedApps: []
-  totalIdleAnimations: 16
+  totalIdleAnimations: 20
   IDLE_SWITCH_TIME: 10
   IDLE_TRANSITION_TIME: 1
   DANCE_CLIP_COUNT: 14
@@ -68266,9 +68361,13 @@ MonoBehaviour:
     hoverRadius: 0.08
     gizmoColor: {r: 0.407843, g: 0, b: 0.9811321, a: 1}
     voiceClips:
-    - {fileID: 8300000, guid: 0503b96a1deba7d4999c690bfda8c62d, type: 3}
-    - {fileID: 8300000, guid: 12d43b9bd2bce7e4bb21480737a75289, type: 3}
-    - {fileID: 8300000, guid: a11b9567942a319429e077e92ce422a5, type: 3}
+    - {fileID: 8300000, guid: cbb8fdb3755ef644a87f8abb317ae682, type: 3}
+    - {fileID: 8300000, guid: 25dbd611d820880448a33fcfa3bde5ae, type: 3}
+    - {fileID: 8300000, guid: 8bdf44593abcf7e48b87a176af8bdff9, type: 3}
+    - {fileID: 8300000, guid: fb39f7dbc19a6a84694d052ac58bce5b, type: 3}
+    - {fileID: 8300000, guid: e9f071c787c698b45af728160c93bf5a, type: 3}
+    - {fileID: 8300000, guid: 30bb54d4d55167b4a8a2eae727b859e1, type: 3}
+    - {fileID: 8300000, guid: fd0586658a42b144c837dda2d5fb0671, type: 3}
     hoverAnimation: {fileID: 7400000, guid: a5e8cc322431f4b43aa7762aab58f93d, type: 2}
     faceAnimation: {fileID: 7400000, guid: b8bab687ad1fe4544bb5a05a4c78e825, type: 2}
     enableHoverObject: 1
@@ -68290,9 +68389,13 @@ MonoBehaviour:
     hoverRadius: 0.06
     gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
     voiceClips:
-    - {fileID: 8300000, guid: 3111834b265af1444bbb8f866d1e5d2f, type: 3}
-    - {fileID: 8300000, guid: df6a9bf6a2119624ba42e29adad8ea83, type: 3}
-    - {fileID: 8300000, guid: 780403cc2ef954c459c41ecb4b277600, type: 3}
+    - {fileID: 8300000, guid: 049c447712a23b945a95f82b3950b2ca, type: 3}
+    - {fileID: 8300000, guid: 3a061f7c25bfa394f9ef2c91c54610e0, type: 3}
+    - {fileID: 8300000, guid: c96b77dee5e90b14186830c209672e8a, type: 3}
+    - {fileID: 8300000, guid: 6d1d0caadd08b764798bc16a468fac84, type: 3}
+    - {fileID: 8300000, guid: 9abede5681eea16419ec86bac9cbe1ef, type: 3}
+    - {fileID: 8300000, guid: b9ac9d5a22dade640bb1a19c2ef12e4c, type: 3}
+    - {fileID: 8300000, guid: f36a3e86c0c19fe408b548b3606569ce, type: 3}
     hoverAnimation: {fileID: 7400000, guid: b66f0269d52c2b140a5a7135e3a5df76, type: 2}
     faceAnimation: {fileID: 0}
     enableHoverObject: 0
@@ -68309,11 +68412,7 @@ MonoBehaviour:
     worldOffset: {x: 0, y: 0, z: 0}
     hoverRadius: 0.1
     gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
-    voiceClips:
-    - {fileID: 8300000, guid: 915617829e3fe354ab0fae7dc1cdcd86, type: 3}
-    - {fileID: 8300000, guid: ada3a74a5f4528c4e80fa6e4219a4511, type: 3}
-    - {fileID: 8300000, guid: d53d85d4407004141bd13fece130ee46, type: 3}
-    - {fileID: 8300000, guid: ee768ab1b58337548800696f718fe344, type: 3}
+    voiceClips: []
     hoverAnimation: {fileID: 0}
     faceAnimation: {fileID: 0}
     enableHoverObject: 0
@@ -68330,11 +68429,7 @@ MonoBehaviour:
     worldOffset: {x: 0, y: 0, z: 0}
     hoverRadius: 0.1
     gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
-    voiceClips:
-    - {fileID: 8300000, guid: 915617829e3fe354ab0fae7dc1cdcd86, type: 3}
-    - {fileID: 8300000, guid: ada3a74a5f4528c4e80fa6e4219a4511, type: 3}
-    - {fileID: 8300000, guid: d53d85d4407004141bd13fece130ee46, type: 3}
-    - {fileID: 8300000, guid: ee768ab1b58337548800696f718fe344, type: 3}
+    voiceClips: []
     hoverAnimation: {fileID: 0}
     faceAnimation: {fileID: 0}
     enableHoverObject: 0
@@ -123276,6 +123371,8 @@ MonoBehaviour:
     disableInBigScreen: 0
   - componentTypeName: AvatarBigScreenTimer
     disableInBigScreen: 0
+  - componentTypeName: AvatarSleepController
+    disableInBigScreen: 0
 --- !u!222 &6806614769129083445
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -126836,7 +126933,7 @@ MonoBehaviour:
     groupID: avatar_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 0.9999921
+    fadeCurrentValue: 0.9999982
     fadeTarget: 1
     isFading: 1
     hasYSet: 0
@@ -126860,7 +126957,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 0.0000003176529
+    fadeCurrentValue: 0.00000008141687
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -126884,7 +126981,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 0.0000003176529
+    fadeCurrentValue: 0.00000008141687
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -126908,7 +127005,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 0.0000003176529
+    fadeCurrentValue: 0.00000008141687
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -134751,6 +134848,12 @@ MonoBehaviour:
     version: 1.0
     fileType: DLC
     thumbnail: {fileID: 2800000, guid: 9989801a9c7bfa04ea4b83a9858b8627, type: 3}
+  - prefab: {fileID: 3648005237730040854, guid: 3c4eb8709dd93cc4b9fd7c01bdf689b2, type: 3}
+    displayName: Ayrina
+    author: Airi, Shiny, MateEngine
+    version: 1.0
+    fileType: DLC
+    thumbnail: {fileID: 2800000, guid: bd7c06c00d21fe14fb9f36d92e0f8d9b, type: 3}
 --- !u!114 &8325047404625576186
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -157154,5 +157257,7 @@ SceneRoots:
   - {fileID: 1315632295}
   - {fileID: 1007238460}
   - {fileID: 4926247279043688623}
-  - {fileID: 1382623601}
+  - {fileID: 214894753}
   - {fileID: 729955293}
+  - {fileID: 1382623601}
+  - {fileID: 1928981197}
