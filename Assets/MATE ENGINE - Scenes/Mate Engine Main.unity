@@ -1112,7 +1112,7 @@ GameObject:
   m_Component:
   - component: {fileID: 214894753}
   m_Layer: 0
-  m_Name: = ME Modding (1)
+  m_Name: = ME Modding
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10261,7 +10261,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 6.3532385e-10
+  m_Intensity: 3.354472e-10
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -37357,6 +37357,104 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
+--- !u!1 &993072853
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 993072854}
+  - component: {fileID: 993072855}
+  m_Layer: 5
+  m_Name: Event Messages
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &993072854
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 993072853}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children:
+  - {fileID: 1497408098}
+  - {fileID: 1244634992}
+  m_Father: {fileID: 231431032971723758}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -174.99689, y: -300}
+  m_SizeDelta: {x: 160, y: 20}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &993072855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 993072853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 0.5444999, g: 0.6199604, b: 0.7169812, a: 1}
+    m_HighlightedColor: {r: 0.11764706, g: 0.16078432, b: 0.21960784, a: 1}
+    m_PressedColor: {r: 0.20392157, g: 0.2784314, b: 0.3764706, a: 1}
+    m_SelectedColor: {r: 0.3137255, g: 0.39607844, b: 0.5019608, a: 1}
+    m_DisabledColor: {r: 1, g: 0, b: 0, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1244634993}
+  toggleTransition: 1
+  graphic: {fileID: 1850870721}
+  m_Group: {fileID: 0}
+  onValueChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 324728808}
+        m_TargetAssemblyTypeName: DeselectOnClick, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  m_IsOn: 0
 --- !u!1 &1006852379
 GameObject:
   m_ObjectHideFlags: 0
@@ -42653,7 +42751,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 0.0000000012706477
+  m_Intensity: 6.708944e-10
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -44578,6 +44676,82 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1242329628}
+  m_CullTransparentMesh: 1
+--- !u!1 &1244634991
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1244634992}
+  - component: {fileID: 1244634994}
+  - component: {fileID: 1244634993}
+  m_Layer: 5
+  m_Name: Background
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1244634992
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1244634991}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_ConstrainProportionsScale: 1
+  m_Children:
+  - {fileID: 1850870720}
+  m_Father: {fileID: 993072854}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 13.699997, y: -13.76}
+  m_SizeDelta: {x: 20, y: 20}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1244634993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1244634991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 99fd2b7ffb77b9d4489f1cc608f10a8f, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1244634994
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1244634991}
   m_CullTransparentMesh: 1
 --- !u!1 &1247369941
 GameObject:
@@ -50851,7 +51025,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 9.529858e-10
+  m_Intensity: 5.031708e-10
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -51999,6 +52173,183 @@ Transform:
   - {fileID: 1993074841}
   m_Father: {fileID: 668395635}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1497408097
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1497408098}
+  - component: {fileID: 1497408101}
+  - component: {fileID: 1497408100}
+  - component: {fileID: 1497408099}
+  m_Layer: 5
+  m_Name: Text
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1497408098
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497408097}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 993072854}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -40, y: 8734}
+  m_SizeDelta: {x: 500, y: 25}
+  m_Pivot: {x: 0, y: 350}
+--- !u!114 &1497408099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497408097}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:698e167bd107c3a40a5376082f2e2f35
+    m_TableEntryReference:
+      m_KeyId: 24510665318400
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1497408100}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
+--- !u!114 &1497408100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497408097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: EVENT BASED MESSAGES
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294958039
+  m_fontColor: {r: 0.84313726, g: 0.85882354, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 20
+  m_fontSizeBase: 20
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 16
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 4096
+  m_textAlignment: 65535
+  m_characterSpacing: 10
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1497408101
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497408097}
+  m_CullTransparentMesh: 1
 --- !u!1 &1520083667
 GameObject:
   m_ObjectHideFlags: 0
@@ -54852,6 +55203,81 @@ SpriteMask:
   m_IsCustomRangeActive: 1
   m_SpriteSortPoint: 0
   m_MaskSource: 0
+--- !u!1 &1850870719
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1850870720}
+  - component: {fileID: 1850870722}
+  - component: {fileID: 1850870721}
+  m_Layer: 5
+  m_Name: Checkmark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1850870720
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850870719}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1244634992}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 20, y: 20}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1850870721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850870719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 6a331416c2646eb4eaa51454dece7444, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1850870722
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850870719}
+  m_CullTransparentMesh: 1
 --- !u!1 &1858015836
 GameObject:
   m_ObjectHideFlags: 0
@@ -78164,6 +78590,7 @@ Transform:
   - {fileID: 6564777658300703185}
   - {fileID: 1798829159}
   - {fileID: 1792570365}
+  - {fileID: 993072854}
   m_Father: {fileID: 6208380646683382180}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!222 &234229765476142351
@@ -159507,6 +159934,7 @@ MonoBehaviour:
     windowSitYOffset: 0
     graphicsQualityLevel: 1
     startWithWindows: 0
+    enableRandomMessages: 0
 --- !u!1 &6901646575481116606
 GameObject:
   m_ObjectHideFlags: 0
@@ -162441,7 +162869,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 3.1766192e-10
+    fadeCurrentValue: 1.677236e-10
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -162465,7 +162893,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 3.1766192e-10
+    fadeCurrentValue: 1.677236e-10
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -162489,7 +162917,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 3.1766192e-10
+    fadeCurrentValue: 1.677236e-10
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -176821,6 +177249,7 @@ GameObject:
   - component: {fileID: 5431424984780654169}
   - component: {fileID: 8514213917360902511}
   - component: {fileID: 8514213917360902512}
+  - component: {fileID: 8514213917360902513}
   m_Layer: 0
   m_Name: CustomVRM
   m_TagString: Untagged
@@ -176867,122 +177296,112 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ddea70f56be0334290bea22dd7d5fd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  localizationTable: Languages (UI)
   enableRandomMessages: 1
   minDelay: 5
   maxDelay: 10
   despawnTime: 10
   onActiveChance: 60
   messages:
-  - text: "Kyaa~ put me down\u2026!!"
+  - text: 
+    locKey: ACTION_DRAG_01
     state: Drag
     onActive: 1
-  - text: "Don\u2019t lift me up like that, it\u2019s embarrassing~!"
+  - text: 
+    locKey: ACTION_DRAG_02
     state: Drag
     onActive: 1
-  - text: "Please\u2026 set me gently back on the floor~"
+  - text: 
+    locKey: ACTION_DRAG_03
     state: Drag
     onActive: 1
-  - text: "Kyaa! It\u2019s too high! Hey, let me down!"
+  - text: 
+    locKey: ACTION_DRAG_04
     state: Drag
     onActive: 1
-  - text: ahhhhhhh..!!! >_<
+  - text: 
+    locKey: ACTION_DRAG_05
     state: Drag
     onActive: 1
-  - text: "This isn\u2019t a princess carry~! Let me down~!"
+  - text: 
+    locKey: ACTION_DRAG_06
     state: Drag
     onActive: 1
-  - text: Let me down!! >_<!!
+  - text: 
+    locKey: ACTION_DRAG_07
     state: Drag
     onActive: 1
-  - text: Hehe, look at me spin~ am I cute?
+  - text: 
+    locKey: ACTION_DANCE_01
     state: Dance
     onActive: 1
-  - text: Eee~ watch my moves, master~!
+  - text: 
+    locKey: ACTION_DANCE_02
     state: Dance
     onActive: 1
-  - text: "It\u2019s party time! Dance, dance, dance~!"
+  - text: 
+    locKey: ACTION_DANCE_03
     state: Dance
     onActive: 1
-  - text: "Kyaa, I can\u2019t stop moving~ so fun!"
+  - text: 
+    locKey: ACTION_DANCE_04
     state: Dance
     onActive: 1
-  - text: "Ufufu~ I\u2019m your idol on stage now\u266A"
+  - text: 
+    locKey: ACTION_DANCE_05
     state: Dance
     onActive: 1
-  - text: "Dance battle?! I\u2019ll never lose~!"
+  - text: 
+    locKey: ACTION_DANCE_06
     state: Dance
     onActive: 1
-  - text: Relaxing time~ finally a break!
+  - text: 
+    locKey: ACTION_WINDOWSIT_01
     state: WindowSit
     onActive: 1
-  - text: "Hehe, I\u2019ll just sit here and watch you work."
+  - text: 
+    locKey: ACTION_WINDOWSIT_02
     state: WindowSit
     onActive: 1
-  - text: "Mmm\u2026 comfy spot, don\u2019t mind me~"
+  - text: 
+    locKey: ACTION_WINDOWSIT_03
     state: WindowSit
     onActive: 1
-  - text: "I\u2019ll cheer for you while you\u2019re busy, master~!"
+  - text: 
+    locKey: ACTION_WINDOWSIT_04
     state: WindowSit
     onActive: 1
-  - text: "Nyaa~ I\u2019ll stay here quietly, promise~"
+  - text: 
+    locKey: ACTION_WINDOWSIT_05
     state: WindowSit
     onActive: 1
-  - text: "Working hard? I\u2019ll keep you company~"
+  - text: 
+    locKey: ACTION_WINDOWSIT_06
     state: WindowSit
     onActive: 1
-  - text: "Don\u2019t forget to take a break too, okay?"
-    state: WindowSit
-    onActive: 1
-  - text: "Mmm\u2026 this macaron is so fluffy~ I could nap forever\u2026"
+  - text: 
+    locKey: ACTION_SITTING_01
     state: Sitting
     onActive: 1
-  - text: Sweet dreams on a sweet pillow, ehehe~
+  - text: 
+    locKey: ACTION_SITTING_02
     state: Sitting
     onActive: 1
-  - text: "Hehe, don\u2019t eat my bed, okay? It\u2019s mine~!"
+  - text: 
+    locKey: ACTION_SITTING_03
     state: Sitting
     onActive: 1
-  - text: "So soft\u2026 I\u2019m melting into it~"
+  - text: 
+    locKey: ACTION_SITTING_04
     state: Sitting
     onActive: 1
-  - text: Nyaa~ I feel like a tiny princess on a candy throne~
+  - text: 
+    locKey: ACTION_SITTING_05
     state: Sitting
     onActive: 1
-  - text: "Shhh\u2026 don\u2019t disturb me, I\u2019m recharging cuteness~"
+  - text: 
+    locKey: ACTION_SITTING_06
     state: Sitting
-    onActive: 1
-  - text: Every pet deserves a macaron nap spot, right?
-    state: Sitting
-    onActive: 1
-  - text: "Ehehe~ my pillow smells like sugar\u2026 so dreamy~"
-    state: Sitting
-    onActive: 1
-  - text: Myaa~ headpats feel sooo good~!
-    state: HoverReaction
-    onActive: 1
-  - text: "Ehehe, I\u2019ll get spoiled if you keep doing that~"
-    state: HoverReaction
-    onActive: 1
-  - text: "yaa~ more pats please, don\u2019t stop!"
-    state: HoverReaction
-    onActive: 1
-  - text: Ufufu~ you know exactly how to make me happy.
-    state: HoverReaction
-    onActive: 1
-  - text: "Mmm~ I\u2019m melting\u2026 keep petting meee~"
-    state: HoverReaction
-    onActive: 1
-  - text: Nyaa~ am I a good girl? Hehe~
-    state: HoverReaction
-    onActive: 1
-  - text: "So warm\u2026 I could purr forever like this~"
-    state: HoverReaction
-    onActive: 1
-  - text: Eee~ my heart goes doki doki when you pat me~
-    state: HoverReaction
-    onActive: 1
-  - text: "Fufu\u2026 if you pat me more, I might fall asleep right here~"
-    state: HoverReaction
     onActive: 1
   chatContainer: {fileID: 1255658987}
   bubbleSprite: {fileID: 21300000, guid: 7f5b8d8ec16099b49a0d8a41bf746138, type: 3}
@@ -177002,6 +177421,47 @@ MonoBehaviour:
   - {fileID: 838252687}
   - {fileID: 4562921240047602740}
   inspectorEvent: 
+--- !u!114 &8514213917360902513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8514213917360902510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69beb381e244f92449b8c4cf954630e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_TrackedObjects:
+  - rid: 1195227472400220262
+  references:
+    version: 2
+    RefIds:
+    - rid: 1195227472400220262
+      type: {class: TrackedMonoBehaviourObject, ns: UnityEngine.Localization.PropertyVariants.TrackedObjects, asm: Unity.Localization}
+      data:
+        m_Target: {fileID: 8514213917360902512}
+        m_TrackedProperties:
+          items:
+          - rid: 1195227472400220263
+        m_UpdateType: 1
+        m_Changed:
+          m_PersistentCalls:
+            m_Calls: []
+    - rid: 1195227472400220263
+      type: {class: LocalizedStringProperty, ns: UnityEngine.Localization.PropertyVariants.TrackedProperties, asm: Unity.Localization}
+      data:
+        m_Localized:
+          m_TableReference:
+            m_TableCollectionName: 
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: 
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        m_PropertyPath: messages.Array.data[0].text
 --- !u!222 &8517637863078568013
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -177521,6 +177981,7 @@ MonoBehaviour:
   ambientOcclusionToggle: {fileID: 6787112380993848685}
   enableIKToggle: {fileID: 2837519544703362540}
   enableDanceSwitchToggle: {fileID: 1021705992}
+  enableRandomMessagesToggle: {fileID: 993072855}
   bloomObject: {fileID: 147272346}
   dayNightObject: {fileID: 1221425058}
   ambientOcclusionObject: {fileID: 1794725911}
@@ -190730,122 +191191,112 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ddea70f56be0334290bea22dd7d5fd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  localizationTable: Languages (UI)
   enableRandomMessages: 1
   minDelay: 5
   maxDelay: 10
   despawnTime: 10
   onActiveChance: 60
   messages:
-  - text: "Kyaa~ put me down\u2026!!"
+  - text: 
+    locKey: ACTION_DRAG_01
     state: Drag
     onActive: 1
-  - text: "Don\u2019t lift me up like that, it\u2019s embarrassing~!"
+  - text: 
+    locKey: ACTION_DRAG_02
     state: Drag
     onActive: 1
-  - text: "Please\u2026 set me gently back on the floor~"
+  - text: 
+    locKey: ACTION_DRAG_03
     state: Drag
     onActive: 1
-  - text: "Kyaa! It\u2019s too high! Hey, let me down!"
+  - text: 
+    locKey: ACTION_DRAG_04
     state: Drag
     onActive: 1
-  - text: ahhhhhhh..!!! >_<
+  - text: 
+    locKey: ACTION_DRAG_05
     state: Drag
     onActive: 1
-  - text: "This isn\u2019t a princess carry~! Let me down~!"
+  - text: 
+    locKey: ACTION_DRAG_06
     state: Drag
     onActive: 1
-  - text: Let me down!! >_<!!
+  - text: 
+    locKey: ACTION_DRAG_07
     state: Drag
     onActive: 1
-  - text: Hehe, look at me spin~ am I cute?
+  - text: 
+    locKey: ACTION_DANCE_01
     state: Dance
     onActive: 1
-  - text: Eee~ watch my moves, master~!
+  - text: 
+    locKey: ACTION_DANCE_02
     state: Dance
     onActive: 1
-  - text: "It\u2019s party time! Dance, dance, dance~!"
+  - text: 
+    locKey: ACTION_DANCE_03
     state: Dance
     onActive: 1
-  - text: "Kyaa, I can\u2019t stop moving~ so fun!"
+  - text: 
+    locKey: ACTION_DANCE_04
     state: Dance
     onActive: 1
-  - text: "Ufufu~ I\u2019m your idol on stage now\u266A"
+  - text: 
+    locKey: ACTION_DANCE_05
     state: Dance
     onActive: 1
-  - text: "Dance battle?! I\u2019ll never lose~!"
+  - text: 
+    locKey: ACTION_DANCE_06
     state: Dance
     onActive: 1
-  - text: Relaxing time~ finally a break!
+  - text: 
+    locKey: ACTION_WINDOWSIT_01
     state: WindowSit
     onActive: 1
-  - text: "Hehe, I\u2019ll just sit here and watch you work."
+  - text: 
+    locKey: ACTION_WINDOWSIT_02
     state: WindowSit
     onActive: 1
-  - text: "Mmm\u2026 comfy spot, don\u2019t mind me~"
+  - text: 
+    locKey: ACTION_WINDOWSIT_03
     state: WindowSit
     onActive: 1
-  - text: "I\u2019ll cheer for you while you\u2019re busy, master~!"
+  - text: 
+    locKey: ACTION_WINDOWSIT_04
     state: WindowSit
     onActive: 1
-  - text: "Nyaa~ I\u2019ll stay here quietly, promise~"
+  - text: 
+    locKey: ACTION_WINDOWSIT_05
     state: WindowSit
     onActive: 1
-  - text: "Working hard? I\u2019ll keep you company~"
+  - text: 
+    locKey: ACTION_WINDOWSIT_06
     state: WindowSit
     onActive: 1
-  - text: "Don\u2019t forget to take a break too, okay?"
-    state: WindowSit
-    onActive: 1
-  - text: "Mmm\u2026 this macaron is so fluffy~ I could nap forever\u2026"
+  - text: 
+    locKey: ACTION_SITTING_01
     state: Sitting
     onActive: 1
-  - text: Sweet dreams on a sweet pillow, ehehe~
+  - text: 
+    locKey: ACTION_SITTING_02
     state: Sitting
     onActive: 1
-  - text: "Hehe, don\u2019t eat my bed, okay? It\u2019s mine~!"
+  - text: 
+    locKey: ACTION_SITTING_03
     state: Sitting
     onActive: 1
-  - text: "So soft\u2026 I\u2019m melting into it~"
+  - text: 
+    locKey: ACTION_SITTING_04
     state: Sitting
     onActive: 1
-  - text: Nyaa~ I feel like a tiny princess on a candy throne~
+  - text: 
+    locKey: ACTION_SITTING_05
     state: Sitting
     onActive: 1
-  - text: "Shhh\u2026 don\u2019t disturb me, I\u2019m recharging cuteness~"
+  - text: 
+    locKey: ACTION_SITTING_06
     state: Sitting
-    onActive: 1
-  - text: Every pet deserves a macaron nap spot, right?
-    state: Sitting
-    onActive: 1
-  - text: "Ehehe~ my pillow smells like sugar\u2026 so dreamy~"
-    state: Sitting
-    onActive: 1
-  - text: Myaa~ headpats feel sooo good~!
-    state: HoverReaction
-    onActive: 1
-  - text: "Ehehe, I\u2019ll get spoiled if you keep doing that~"
-    state: HoverReaction
-    onActive: 1
-  - text: "yaa~ more pats please, don\u2019t stop!"
-    state: HoverReaction
-    onActive: 1
-  - text: Ufufu~ you know exactly how to make me happy.
-    state: HoverReaction
-    onActive: 1
-  - text: "Mmm~ I\u2019m melting\u2026 keep petting meee~"
-    state: HoverReaction
-    onActive: 1
-  - text: Nyaa~ am I a good girl? Hehe~
-    state: HoverReaction
-    onActive: 1
-  - text: "So warm\u2026 I could purr forever like this~"
-    state: HoverReaction
-    onActive: 1
-  - text: Eee~ my heart goes doki doki when you pat me~
-    state: HoverReaction
-    onActive: 1
-  - text: "Fufu\u2026 if you pat me more, I might fall asleep right here~"
-    state: HoverReaction
     onActive: 1
   chatContainer: {fileID: 1255658987}
   bubbleSprite: {fileID: 21300000, guid: 7f5b8d8ec16099b49a0d8a41bf746138, type: 3}

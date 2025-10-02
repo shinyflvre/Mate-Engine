@@ -1,37 +1,33 @@
 ﻿using UnityEngine;
+using UnityEngine.Localization.Settings;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
+using UnityEngine.Localization.Tables;
 
 [Serializable]
 public class AvatarMessage
 {
     [TextArea(1, 3)]
-    public string text = "Hello!";
+    public string text = "Hello!";      
+    public string locKey = "";          
     public string state = "Idle";
     public bool onActive = false;
 }
 
 public class AvatarRandomMessages : MonoBehaviour
 {
-    [Header("Enable Random Messages")]
-    public bool enableRandomMessages = true;
+    [Header("Localization")]
+    public string localizationTable = "Languages (UI)";
 
-    [Header("Random Delay Settings (Seconds)")]
+    public bool enableRandomMessages = true;
     [Range(5, 60)] public int minDelay = 10;
     [Range(5, 60)] public int maxDelay = 60;
-
-    [Header("Message Lifetime (Seconds)")]
     [Range(5, 20)] public int despawnTime = 10;
-
-    [Header("Random Steps for OnActive Messages (0–100%)")]
     [Range(0, 100)] public int onActiveChance = 100;
 
-    [Header("Random Message Pool")]
     public List<AvatarMessage> messages = new List<AvatarMessage>();
 
-    [Header("Chat Bubble UI")]
     public Transform chatContainer;
     public Sprite bubbleSprite;
     public Color bubbleColor = new Color32(120, 120, 255, 255);
@@ -42,23 +38,19 @@ public class AvatarRandomMessages : MonoBehaviour
     public float textPadding = 10f;
     public float bubbleSpacing = 10f;
 
-    [Header("Fake Stream Settings")]
     [Range(5, 100)] public int streamSpeed = 35;
     public AudioSource streamAudioSource;
 
-    [Header("Allowed Animator States")]
     public bool useAllowedStatesWhitelist = false;
     public string[] allowedStates = { "Idle" };
-
-    [Header("Block when these objects are active")]
     public List<GameObject> blockObjects = new List<GameObject>();
 
-    [Header("Live Status (Inspector)")]
     [SerializeField] private string inspectorEvent;
 
     private LLMUnitySamples.Bubble activeBubble;
     private Coroutine streamCoroutine;
     private Coroutine despawnCoroutine;
+    private Coroutine loopCoroutine;
     private bool isBubbleActive = false;
 
     private Animator avatarAnimator;
@@ -67,27 +59,27 @@ public class AvatarRandomMessages : MonoBehaviour
     void Start()
     {
         avatarAnimator = GetComponent<Animator>();
-        if (enableRandomMessages)
-            StartCoroutine(RandomMessageLoop());
+        enableRandomMessages = GetGlobalEnabled();
+        ApplyEnableStateImmediate(enableRandomMessages);
     }
 
     void Update()
     {
-        if (isBubbleActive)
+        bool globalEnabled = GetGlobalEnabled();
+        if (globalEnabled != enableRandomMessages)
         {
-            if (IsBlockedByObjects())
-            {
-                inspectorEvent = "Bubble removed (blocked by GameObject)";
-                RemoveBubble();
-            }
-            else if (useAllowedStatesWhitelist && !IsInAllowedState())
-            {
-                inspectorEvent = "Bubble removed (state not allowed)";
-                RemoveBubble();
-            }
+            enableRandomMessages = globalEnabled;
+            ApplyEnableStateImmediate(enableRandomMessages);
         }
 
-        // OnActive-Trigger mit Zufalls-Chance
+        if (!enableRandomMessages) return;
+
+        if (isBubbleActive)
+        {
+            if (IsBlockedByObjects()) { inspectorEvent = "Bubble removed (blocked)"; RemoveBubble(); }
+            else if (useAllowedStatesWhitelist && !IsInAllowedState()) { inspectorEvent = "Bubble removed (state not allowed)"; RemoveBubble(); }
+        }
+
         if (avatarAnimator != null)
         {
             var current = avatarAnimator.GetCurrentAnimatorStateInfo(0);
@@ -95,78 +87,71 @@ public class AvatarRandomMessages : MonoBehaviour
 
             if (currentStateName != lastAnimatorStateName)
             {
-                List<AvatarMessage> candidates = messages.FindAll(m =>
-                    m.onActive &&
-                    !string.IsNullOrEmpty(m.state) &&
-                    current.IsName(m.state)
-                );
-
+                var candidates = messages.FindAll(m => m.onActive && !string.IsNullOrEmpty(m.state) && current.IsName(m.state));
                 if (candidates.Count > 0)
                 {
-                    // Prüfe Chance
                     if (UnityEngine.Random.Range(0, 100) < onActiveChance)
                     {
                         AvatarMessage chosen = candidates[UnityEngine.Random.Range(0, candidates.Count)];
-                        inspectorEvent = $"Triggered OnActive message ({chosen.state})";
                         ShowSpecificMessage(chosen);
                     }
-                    else
-                    {
-                        inspectorEvent = $"OnActive skipped due to chance ({onActiveChance}%)";
-                    }
                 }
-
                 lastAnimatorStateName = currentStateName;
             }
         }
     }
 
+    private bool GetGlobalEnabled()
+    {
+        return SaveLoadHandler.Instance != null ? SaveLoadHandler.Instance.data.enableRandomMessages : enableRandomMessages;
+    }
+
+    private void ApplyEnableStateImmediate(bool enabled)
+    {
+        if (enabled)
+        {
+            if (loopCoroutine == null) loopCoroutine = StartCoroutine(RandomMessageLoop());
+        }
+        else
+        {
+            if (loopCoroutine != null) { StopCoroutine(loopCoroutine); loopCoroutine = null; }
+            RemoveBubble();
+        }
+    }
+
     IEnumerator RandomMessageLoop()
     {
-        while (enableRandomMessages)
+        while (true)
         {
+            if (!enableRandomMessages) { yield return null; continue; }
             if (!isBubbleActive && messages.Count > 0)
             {
                 float wait = UnityEngine.Random.Range(minDelay, maxDelay + 1);
                 yield return new WaitForSeconds(wait);
 
-                if (IsBlockedByObjects())
-                {
-                    inspectorEvent = "Message blocked by GameObject";
-                    yield return new WaitForSeconds(1f);
-                    continue;
-                }
-
-                if (useAllowedStatesWhitelist && !IsInAllowedState())
-                {
-                    inspectorEvent = "Message blocked by state";
-                    yield return new WaitForSeconds(1f);
-                    continue;
-                }
+                if (!enableRandomMessages) continue;
+                if (IsBlockedByObjects()) { yield return new WaitForSeconds(1f); continue; }
+                if (useAllowedStatesWhitelist && !IsInAllowedState()) { yield return new WaitForSeconds(1f); continue; }
 
                 ShowRandomMessage();
             }
-            else
-            {
-                yield return null;
-            }
+            else yield return null;
         }
     }
 
     void ShowRandomMessage()
     {
-        List<AvatarMessage> idlePool = messages.FindAll(m => !m.onActive);
+        if (!enableRandomMessages) return;
+        var idlePool = messages.FindAll(m => !m.onActive);
         if (idlePool.Count == 0) return;
-
-        AvatarMessage msg = idlePool[UnityEngine.Random.Range(0, idlePool.Count)];
-        ShowSpecificMessage(msg);
+        ShowSpecificMessage(idlePool[UnityEngine.Random.Range(0, idlePool.Count)]);
     }
 
     void ShowSpecificMessage(AvatarMessage msg)
     {
+        if (!enableRandomMessages) return;
         if (chatContainer == null || msg == null) return;
-
-        RemoveBubble(); // alte Bubble + Timer killen
+        RemoveBubble();
 
         var ui = new LLMUnitySamples.BubbleUI
         {
@@ -183,21 +168,33 @@ public class AvatarRandomMessages : MonoBehaviour
             bubbleHeight = -1
         };
 
+        string finalText = ResolveText(msg);
+
         activeBubble = new LLMUnitySamples.Bubble(chatContainer, ui, "RandomBubble", "");
         isBubbleActive = true;
 
-        if (streamAudioSource != null)
-        {
-            streamAudioSource.Stop();
-            streamAudioSource.Play();
-        }
-
+        if (streamAudioSource != null) { streamAudioSource.Stop(); streamAudioSource.Play(); }
         if (streamCoroutine != null) StopCoroutine(streamCoroutine);
-        streamCoroutine = StartCoroutine(FakeStreamText(msg.text));
-
+        streamCoroutine = StartCoroutine(FakeStreamText(finalText));
         if (despawnCoroutine != null) StopCoroutine(despawnCoroutine);
         despawnCoroutine = StartCoroutine(DespawnAfterDelay());
     }
+
+    string ResolveText(AvatarMessage msg)
+    {
+        if (!string.IsNullOrEmpty(msg.locKey))
+        {
+            try
+            {
+                string localized = LocalizationSettings.StringDatabase.GetLocalizedString(localizationTable, msg.locKey);
+                if (!string.IsNullOrEmpty(localized))
+                    return localized;
+            }
+            catch { }
+        }
+        return msg.text;
+    }
+
 
     IEnumerator FakeStreamText(string fullText)
     {
@@ -205,65 +202,52 @@ public class AvatarRandomMessages : MonoBehaviour
         activeBubble.SetText("");
         int length = 0;
         float delay = 1f / Mathf.Max(streamSpeed, 1);
-
         while (length < fullText.Length)
         {
+            if (!enableRandomMessages) yield break;
             length++;
             activeBubble.SetText(fullText.Substring(0, length));
             yield return new WaitForSeconds(delay);
             if (activeBubble == null) yield break;
         }
         activeBubble.SetText(fullText);
-        if (streamAudioSource != null && streamAudioSource.isPlaying)
-            streamAudioSource.Stop();
+        if (streamAudioSource != null && streamAudioSource.isPlaying) streamAudioSource.Stop();
         streamCoroutine = null;
     }
 
     IEnumerator DespawnAfterDelay()
     {
-        yield return new WaitForSeconds(despawnTime);
+        float t = 0f;
+        while (t < despawnTime)
+        {
+            if (!enableRandomMessages) yield break;
+            t += Time.deltaTime;
+            yield return null;
+        }
         RemoveBubble();
     }
 
     void RemoveBubble()
     {
-        if (streamCoroutine != null)
-        {
-            StopCoroutine(streamCoroutine);
-            streamCoroutine = null;
-        }
-        if (despawnCoroutine != null)
-        {
-            StopCoroutine(despawnCoroutine);
-            despawnCoroutine = null;
-        }
-        if (activeBubble != null)
-        {
-            activeBubble.Destroy();
-            activeBubble = null;
-        }
-        if (streamAudioSource != null && streamAudioSource.isPlaying)
-            streamAudioSource.Stop();
+        if (streamCoroutine != null) { StopCoroutine(streamCoroutine); streamCoroutine = null; }
+        if (despawnCoroutine != null) { StopCoroutine(despawnCoroutine); despawnCoroutine = null; }
+        if (activeBubble != null) { activeBubble.Destroy(); activeBubble = null; }
+        if (streamAudioSource != null && streamAudioSource.isPlaying) streamAudioSource.Stop();
         isBubbleActive = false;
     }
 
     bool IsInAllowedState()
     {
-        if (avatarAnimator == null || allowedStates == null || allowedStates.Length == 0)
-            return true;
+        if (avatarAnimator == null || allowedStates == null || allowedStates.Length == 0) return true;
         var current = avatarAnimator.GetCurrentAnimatorStateInfo(0);
-        foreach (var s in allowedStates)
-            if (!string.IsNullOrEmpty(s) && current.IsName(s)) return true;
+        foreach (var s in allowedStates) if (!string.IsNullOrEmpty(s) && current.IsName(s)) return true;
         return false;
     }
 
     bool IsBlockedByObjects()
     {
         if (blockObjects == null || blockObjects.Count == 0) return false;
-        foreach (var go in blockObjects)
-        {
-            if (go != null && go.activeInHierarchy) return true;
-        }
+        foreach (var go in blockObjects) { if (go != null && go.activeInHierarchy) return true; }
         return false;
     }
 
@@ -271,24 +255,8 @@ public class AvatarRandomMessages : MonoBehaviour
     {
         if (avatarAnimator == null) return "";
         var clips = avatarAnimator.GetCurrentAnimatorClipInfo(0);
-        if (clips.Length > 0 && clips[0].clip != null)
-            return clips[0].clip.name;
+        if (clips.Length > 0 && clips[0].clip != null) return clips[0].clip.name;
         return stateInfo.IsName("") ? "" : stateInfo.shortNameHash.ToString();
     }
-
-#if UNITY_EDITOR
-    [UnityEditor.CustomEditor(typeof(AvatarRandomMessages))]
-    public class AvatarRandomMessagesEditor : UnityEditor.Editor
-    {
-        public override void OnInspectorGUI()
-        {
-            DrawDefaultInspector();
-            AvatarRandomMessages script = (AvatarRandomMessages)target;
-            if (GUILayout.Button("Trigger Random Now (Debug)"))
-            {
-                script.ShowRandomMessage();
-            }
-        }
-    }
-#endif
 }
+
