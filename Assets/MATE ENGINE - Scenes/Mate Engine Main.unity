@@ -10261,7 +10261,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 3.2435882e-10
+  m_Intensity: 2.651153e-10
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -21527,6 +21527,50 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
+--- !u!1 &915476471
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 915476473}
+  - component: {fileID: 915476472}
+  m_Layer: 0
+  m_Name: MoveToPrimaryScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &915476472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 915476471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64fb0dada63b11345aa7b4b0a2a71030, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!4 &915476473
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 915476471}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -363.7901, y: -244.12187, z: 142.82178}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1395823394}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &918695338
 GameObject:
   m_ObjectHideFlags: 0
@@ -42751,7 +42795,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 6.4871764e-10
+  m_Intensity: 5.302306e-10
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -51025,7 +51069,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 4.8653825e-10
+  m_Intensity: 3.9767295e-10
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -51407,6 +51451,7 @@ Transform:
   m_Children:
   - {fileID: 2416199871966935631}
   - {fileID: 9167954367735630932}
+  - {fileID: 915476473}
   - {fileID: 1520083670}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -52435,6 +52480,11 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 9f10f237f30d6744499268635ed8bc75, type: 3}
   iconName: MateEngine
   actions:
+  - label: Move To Main Monitor
+    type: 2
+    handlerObject: {fileID: 915476471}
+    toggleField: enableWindowSittingToggle
+    methodName: MoveToPrimary
   - label: Enable Dancing
     type: 0
     handlerObject: {fileID: 8199926937260908627}
@@ -162869,7 +162919,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 1.6217941e-10
+    fadeCurrentValue: 1.3255765e-10
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -162893,7 +162943,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 1.6217941e-10
+    fadeCurrentValue: 1.3255765e-10
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -162917,7 +162967,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 1.6217941e-10
+    fadeCurrentValue: 1.3255765e-10
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
