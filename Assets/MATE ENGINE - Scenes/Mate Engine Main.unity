@@ -2441,6 +2441,107 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 1
   m_ApplyActiveColorSpace: 0
+--- !u!1 &361050924
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 361050925}
+  - component: {fileID: 361050928}
+  - component: {fileID: 361050927}
+  - component: {fileID: 361050926}
+  m_Layer: 5
+  m_Name: Canvas
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &361050925
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 361050924}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 1247745270}
+  m_LocalEulerAnglesHint: {x: 0, y: 17.96, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 760, y: 469}
+  m_SizeDelta: {x: 1166.7378, y: 720}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &361050926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 361050924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &361050927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 361050924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_UiScaleMode: 1
+  m_ReferencePixelsPerUnit: 100
+  m_ScaleFactor: 1
+  m_ReferenceResolution: {x: 1280, y: 720}
+  m_ScreenMatchMode: 0
+  m_MatchWidthOrHeight: 1
+  m_PhysicalUnit: 3
+  m_FallbackScreenDPI: 96
+  m_DefaultSpriteDPI: 96
+  m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 0
+--- !u!223 &361050928
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 361050924}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 25
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
 --- !u!1 &370106113
 GameObject:
   m_ObjectHideFlags: 0
@@ -8929,7 +9030,7 @@ AudioSource:
   m_audioClip: {fileID: 8300000, guid: 097e7f35c34aa1a47b44609a0f65a4b1, type: 3}
   m_Resource: {fileID: 8300000, guid: 097e7f35c34aa1a47b44609a0f65a4b1, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.5
+  m_Volume: 0.35
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -10160,7 +10261,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 0.0000000014476313
+  m_Intensity: 6.3532385e-10
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -27169,6 +27270,142 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 955081791}
   m_CullTransparentMesh: 1
+--- !u!1 &962340288
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 962340289}
+  - component: {fileID: 962340291}
+  - component: {fileID: 962340290}
+  m_Layer: 5
+  m_Name: TitleText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &962340289
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962340288}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1255658987}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -57.8, y: 342}
+  m_SizeDelta: {x: 400, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &962340290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962340288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: MATE ENGINE
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294958039
+  m_fontColor: {r: 0.84313726, g: 0.85736454, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 40
+  m_fontSizeBase: 40
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 20
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &962340291
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962340288}
+  m_CullTransparentMesh: 1
 --- !u!224 &967951870 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 22479036, guid: 483c946d35a69704b9c4e151528ab04c, type: 3}
@@ -42416,7 +42653,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 0.0000000028952627
+  m_Intensity: 0.0000000012706477
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -44388,6 +44625,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   steamOnlyObjects:
   - {fileID: 2177939448691428898}
+--- !u!1 &1247745269
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1247745270}
+  m_Layer: 0
+  m_Name: Chat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1247745270
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1247745269}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children:
+  - {fileID: 361050925}
+  m_Father: {fileID: 1255658987}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1251733382
 GameObject:
   m_ObjectHideFlags: 0
@@ -44639,6 +44908,83 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1252933288}
+  m_CullTransparentMesh: 1
+--- !u!1 &1255658986
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1255658987}
+  - component: {fileID: 1255658989}
+  - component: {fileID: 1255658988}
+  m_Layer: 5
+  m_Name: TalkPanel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1255658987
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1255658986}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1247745270}
+  - {fileID: 962340289}
+  m_Father: {fileID: 4140997637248918758}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -368, y: -70}
+  m_SizeDelta: {x: 550, y: 600}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1255658988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1255658986}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.07289071, g: 0.1162675, b: 0.16981131, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 7f5b8d8ec16099b49a0d8a41bf746138, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1255658989
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1255658986}
   m_CullTransparentMesh: 1
 --- !u!1 &1257798818
 GameObject:
@@ -45173,6 +45519,7 @@ Transform:
   - {fileID: 817462138}
   - {fileID: 1197370322}
   - {fileID: 16579844}
+  - {fileID: 1791599658}
   m_Father: {fileID: 1391787993}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1303441528
@@ -50504,7 +50851,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 0.000000002171447
+  m_Intensity: 9.529858e-10
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -53865,6 +54212,135 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1779814414}
   m_CullTransparentMesh: 1
+--- !u!1 &1791599657
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1791599658}
+  - component: {fileID: 1791599659}
+  m_Layer: 0
+  m_Name: KI Speech
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1791599658
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791599657}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -765.94543, y: -255.25925, z: -72.25049}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1289594494}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &1791599659
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791599657}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 8300000, guid: 5f28d64c9480ef748bafe1575c6ca730, type: 3}
+  m_Resource: {fileID: 8300000, guid: 5f28d64c9480ef748bafe1575c6ca730, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0.5
+  m_Pitch: 1.2
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1792570364
 GameObject:
   m_ObjectHideFlags: 0
@@ -65041,7 +65517,7 @@ AudioSource:
   m_audioClip: {fileID: 8300000, guid: 07240424239189b4d8d1c3e33c4f9838, type: 3}
   m_Resource: {fileID: 8300000, guid: 07240424239189b4d8d1c3e33c4f9838, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.5
+  m_Volume: 0.35
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -70520,6 +70996,7 @@ MonoBehaviour:
     currentPosition: {x: 0, y: 0}
     originalY: 0
     blockYMovement: 0
+    yThreshold: 75
   - label: Chat
     menuObject: {fileID: 6333305024989537009}
     targetBone: 10
@@ -70529,6 +71006,17 @@ MonoBehaviour:
     currentPosition: {x: 0, y: 0}
     originalY: 0
     blockYMovement: 0
+    yThreshold: 50
+  - label: Chat
+    menuObject: {fileID: 1255658986}
+    targetBone: 10
+    smoothness: 0.975
+    baseOffset: {x: 0, y: 0}
+    hasBaseOffset: 0
+    currentPosition: {x: 0, y: 0}
+    originalY: 0
+    blockYMovement: 0
+    yThreshold: 50
 --- !u!1 &2052851518
 GameObject:
   m_ObjectHideFlags: 0
@@ -103727,6 +104215,7 @@ GameObject:
   - component: {fileID: 8924917334924735512}
   - component: {fileID: 8924917334924735513}
   - component: {fileID: 8924917334924735514}
+  - component: {fileID: 8924917334924735515}
   m_Layer: 10
   m_Name: VRMModel
   m_TagString: Untagged
@@ -122694,6 +123183,7 @@ RectTransform:
   m_Children:
   - {fileID: 8116750886231050087}
   - {fileID: 8941107204404167316}
+  - {fileID: 1255658987}
   m_Father: {fileID: 1615065547523557223}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -158364,6 +158854,8 @@ MonoBehaviour:
     disableInBigScreen: 0
   - componentTypeName: AvatarSleepController
     disableInBigScreen: 0
+  - componentTypeName: AvatarRandomMessages
+    disableInBigScreen: 0
 --- !u!222 &6806614769129083445
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -161949,7 +162441,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 7.238157e-10
+    fadeCurrentValue: 3.1766192e-10
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -161973,7 +162465,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 7.238157e-10
+    fadeCurrentValue: 3.1766192e-10
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -161997,7 +162489,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 7.238157e-10
+    fadeCurrentValue: 3.1766192e-10
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -176328,6 +176820,7 @@ GameObject:
   - component: {fileID: 3619813970704914601}
   - component: {fileID: 5431424984780654169}
   - component: {fileID: 8514213917360902511}
+  - component: {fileID: 8514213917360902512}
   m_Layer: 0
   m_Name: CustomVRM
   m_TagString: Untagged
@@ -176362,6 +176855,153 @@ MonoBehaviour:
   idleTime: 0
   currentState: 
   isSleeping: 0
+--- !u!114 &8514213917360902512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8514213917360902510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ddea70f56be0334290bea22dd7d5fd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableRandomMessages: 1
+  minDelay: 5
+  maxDelay: 10
+  despawnTime: 10
+  onActiveChance: 60
+  messages:
+  - text: "Kyaa~ put me down\u2026!!"
+    state: Drag
+    onActive: 1
+  - text: "Don\u2019t lift me up like that, it\u2019s embarrassing~!"
+    state: Drag
+    onActive: 1
+  - text: "Please\u2026 set me gently back on the floor~"
+    state: Drag
+    onActive: 1
+  - text: "Kyaa! It\u2019s too high! Hey, let me down!"
+    state: Drag
+    onActive: 1
+  - text: ahhhhhhh..!!! >_<
+    state: Drag
+    onActive: 1
+  - text: "This isn\u2019t a princess carry~! Let me down~!"
+    state: Drag
+    onActive: 1
+  - text: Let me down!! >_<!!
+    state: Drag
+    onActive: 1
+  - text: Hehe, look at me spin~ am I cute?
+    state: Dance
+    onActive: 1
+  - text: Eee~ watch my moves, master~!
+    state: Dance
+    onActive: 1
+  - text: "It\u2019s party time! Dance, dance, dance~!"
+    state: Dance
+    onActive: 1
+  - text: "Kyaa, I can\u2019t stop moving~ so fun!"
+    state: Dance
+    onActive: 1
+  - text: "Ufufu~ I\u2019m your idol on stage now\u266A"
+    state: Dance
+    onActive: 1
+  - text: "Dance battle?! I\u2019ll never lose~!"
+    state: Dance
+    onActive: 1
+  - text: Relaxing time~ finally a break!
+    state: WindowSit
+    onActive: 1
+  - text: "Hehe, I\u2019ll just sit here and watch you work."
+    state: WindowSit
+    onActive: 1
+  - text: "Mmm\u2026 comfy spot, don\u2019t mind me~"
+    state: WindowSit
+    onActive: 1
+  - text: "I\u2019ll cheer for you while you\u2019re busy, master~!"
+    state: WindowSit
+    onActive: 1
+  - text: "Nyaa~ I\u2019ll stay here quietly, promise~"
+    state: WindowSit
+    onActive: 1
+  - text: "Working hard? I\u2019ll keep you company~"
+    state: WindowSit
+    onActive: 1
+  - text: "Don\u2019t forget to take a break too, okay?"
+    state: WindowSit
+    onActive: 1
+  - text: "Mmm\u2026 this macaron is so fluffy~ I could nap forever\u2026"
+    state: Sitting
+    onActive: 1
+  - text: Sweet dreams on a sweet pillow, ehehe~
+    state: Sitting
+    onActive: 1
+  - text: "Hehe, don\u2019t eat my bed, okay? It\u2019s mine~!"
+    state: Sitting
+    onActive: 1
+  - text: "So soft\u2026 I\u2019m melting into it~"
+    state: Sitting
+    onActive: 1
+  - text: Nyaa~ I feel like a tiny princess on a candy throne~
+    state: Sitting
+    onActive: 1
+  - text: "Shhh\u2026 don\u2019t disturb me, I\u2019m recharging cuteness~"
+    state: Sitting
+    onActive: 1
+  - text: Every pet deserves a macaron nap spot, right?
+    state: Sitting
+    onActive: 1
+  - text: "Ehehe~ my pillow smells like sugar\u2026 so dreamy~"
+    state: Sitting
+    onActive: 1
+  - text: Myaa~ headpats feel sooo good~!
+    state: HoverReaction
+    onActive: 1
+  - text: "Ehehe, I\u2019ll get spoiled if you keep doing that~"
+    state: HoverReaction
+    onActive: 1
+  - text: "yaa~ more pats please, don\u2019t stop!"
+    state: HoverReaction
+    onActive: 1
+  - text: Ufufu~ you know exactly how to make me happy.
+    state: HoverReaction
+    onActive: 1
+  - text: "Mmm~ I\u2019m melting\u2026 keep petting meee~"
+    state: HoverReaction
+    onActive: 1
+  - text: Nyaa~ am I a good girl? Hehe~
+    state: HoverReaction
+    onActive: 1
+  - text: "So warm\u2026 I could purr forever like this~"
+    state: HoverReaction
+    onActive: 1
+  - text: Eee~ my heart goes doki doki when you pat me~
+    state: HoverReaction
+    onActive: 1
+  - text: "Fufu\u2026 if you pat me more, I might fall asleep right here~"
+    state: HoverReaction
+    onActive: 1
+  chatContainer: {fileID: 1255658987}
+  bubbleSprite: {fileID: 21300000, guid: 7f5b8d8ec16099b49a0d8a41bf746138, type: 3}
+  bubbleColor: {r: 0.07450981, g: 0.11764706, b: 0.16862746, a: 1}
+  fontColor: {r: 1, g: 1, b: 1, a: 1}
+  font: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
+  fontSize: 26
+  bubbleWidth: 600
+  textPadding: 30
+  bubbleSpacing: 10
+  streamSpeed: 35
+  streamAudioSource: {fileID: 1791599659}
+  useAllowedStatesWhitelist: 0
+  allowedStates: []
+  blockObjects:
+  - {fileID: 2182779628779988312}
+  - {fileID: 838252687}
+  - {fileID: 4562921240047602740}
+  inspectorEvent: 
 --- !u!222 &8517637863078568013
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -176832,6 +177472,7 @@ MonoBehaviour:
   - {fileID: 817462139}
   - {fileID: 1197370323}
   - {fileID: 16579845}
+  - {fileID: 1791599659}
   effectsAudioSources:
   - {fileID: 589794184}
   - {fileID: 1016305142}
@@ -189988,6 +190629,8 @@ MonoBehaviour:
     disableInBigScreen: 0
   - componentTypeName: AvatarSleepController
     disableInBigScreen: 0
+  - componentTypeName: AvatarRandomMessages
+    disableInBigScreen: 0
 --- !u!114 &8924917334924735512
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -190075,6 +190718,153 @@ MonoBehaviour:
   idleTime: 0
   currentState: 
   isSleeping: 0
+--- !u!114 &8924917334924735515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2411184301990817844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ddea70f56be0334290bea22dd7d5fd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableRandomMessages: 1
+  minDelay: 5
+  maxDelay: 10
+  despawnTime: 10
+  onActiveChance: 60
+  messages:
+  - text: "Kyaa~ put me down\u2026!!"
+    state: Drag
+    onActive: 1
+  - text: "Don\u2019t lift me up like that, it\u2019s embarrassing~!"
+    state: Drag
+    onActive: 1
+  - text: "Please\u2026 set me gently back on the floor~"
+    state: Drag
+    onActive: 1
+  - text: "Kyaa! It\u2019s too high! Hey, let me down!"
+    state: Drag
+    onActive: 1
+  - text: ahhhhhhh..!!! >_<
+    state: Drag
+    onActive: 1
+  - text: "This isn\u2019t a princess carry~! Let me down~!"
+    state: Drag
+    onActive: 1
+  - text: Let me down!! >_<!!
+    state: Drag
+    onActive: 1
+  - text: Hehe, look at me spin~ am I cute?
+    state: Dance
+    onActive: 1
+  - text: Eee~ watch my moves, master~!
+    state: Dance
+    onActive: 1
+  - text: "It\u2019s party time! Dance, dance, dance~!"
+    state: Dance
+    onActive: 1
+  - text: "Kyaa, I can\u2019t stop moving~ so fun!"
+    state: Dance
+    onActive: 1
+  - text: "Ufufu~ I\u2019m your idol on stage now\u266A"
+    state: Dance
+    onActive: 1
+  - text: "Dance battle?! I\u2019ll never lose~!"
+    state: Dance
+    onActive: 1
+  - text: Relaxing time~ finally a break!
+    state: WindowSit
+    onActive: 1
+  - text: "Hehe, I\u2019ll just sit here and watch you work."
+    state: WindowSit
+    onActive: 1
+  - text: "Mmm\u2026 comfy spot, don\u2019t mind me~"
+    state: WindowSit
+    onActive: 1
+  - text: "I\u2019ll cheer for you while you\u2019re busy, master~!"
+    state: WindowSit
+    onActive: 1
+  - text: "Nyaa~ I\u2019ll stay here quietly, promise~"
+    state: WindowSit
+    onActive: 1
+  - text: "Working hard? I\u2019ll keep you company~"
+    state: WindowSit
+    onActive: 1
+  - text: "Don\u2019t forget to take a break too, okay?"
+    state: WindowSit
+    onActive: 1
+  - text: "Mmm\u2026 this macaron is so fluffy~ I could nap forever\u2026"
+    state: Sitting
+    onActive: 1
+  - text: Sweet dreams on a sweet pillow, ehehe~
+    state: Sitting
+    onActive: 1
+  - text: "Hehe, don\u2019t eat my bed, okay? It\u2019s mine~!"
+    state: Sitting
+    onActive: 1
+  - text: "So soft\u2026 I\u2019m melting into it~"
+    state: Sitting
+    onActive: 1
+  - text: Nyaa~ I feel like a tiny princess on a candy throne~
+    state: Sitting
+    onActive: 1
+  - text: "Shhh\u2026 don\u2019t disturb me, I\u2019m recharging cuteness~"
+    state: Sitting
+    onActive: 1
+  - text: Every pet deserves a macaron nap spot, right?
+    state: Sitting
+    onActive: 1
+  - text: "Ehehe~ my pillow smells like sugar\u2026 so dreamy~"
+    state: Sitting
+    onActive: 1
+  - text: Myaa~ headpats feel sooo good~!
+    state: HoverReaction
+    onActive: 1
+  - text: "Ehehe, I\u2019ll get spoiled if you keep doing that~"
+    state: HoverReaction
+    onActive: 1
+  - text: "yaa~ more pats please, don\u2019t stop!"
+    state: HoverReaction
+    onActive: 1
+  - text: Ufufu~ you know exactly how to make me happy.
+    state: HoverReaction
+    onActive: 1
+  - text: "Mmm~ I\u2019m melting\u2026 keep petting meee~"
+    state: HoverReaction
+    onActive: 1
+  - text: Nyaa~ am I a good girl? Hehe~
+    state: HoverReaction
+    onActive: 1
+  - text: "So warm\u2026 I could purr forever like this~"
+    state: HoverReaction
+    onActive: 1
+  - text: Eee~ my heart goes doki doki when you pat me~
+    state: HoverReaction
+    onActive: 1
+  - text: "Fufu\u2026 if you pat me more, I might fall asleep right here~"
+    state: HoverReaction
+    onActive: 1
+  chatContainer: {fileID: 1255658987}
+  bubbleSprite: {fileID: 21300000, guid: 7f5b8d8ec16099b49a0d8a41bf746138, type: 3}
+  bubbleColor: {r: 0.07450981, g: 0.11764706, b: 0.16862746, a: 1}
+  fontColor: {r: 1, g: 1, b: 1, a: 1}
+  font: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
+  fontSize: 26
+  bubbleWidth: 600
+  textPadding: 30
+  bubbleSpacing: 10
+  streamSpeed: 35
+  streamAudioSource: {fileID: 1791599659}
+  useAllowedStatesWhitelist: 0
+  allowedStates: []
+  blockObjects:
+  - {fileID: 2182779628779988312}
+  - {fileID: 838252687}
+  - {fileID: 4562921240047602740}
+  inspectorEvent: 
 --- !u!4 &8932384755772289895
 Transform:
   m_ObjectHideFlags: 0
