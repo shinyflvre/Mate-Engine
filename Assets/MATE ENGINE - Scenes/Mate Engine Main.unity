@@ -10453,7 +10453,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 7.027404e-11
+  m_Intensity: 2.2790082e-11
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -43159,7 +43159,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.4054807e-10
+  m_Intensity: 4.5580165e-11
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -51557,7 +51557,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.05411055e-10
+  m_Intensity: 3.4185123e-11
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -127828,6 +127828,7 @@ GameObject:
   - component: {fileID: 8116750886231050087}
   - component: {fileID: 3468814829208270925}
   - component: {fileID: 1510536875020844074}
+  - component: {fileID: 8116750886231050088}
   m_Layer: 5
   m_Name: MenuPanel
   m_TagString: Untagged
@@ -163950,7 +163951,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 3.513702e-11
+    fadeCurrentValue: 1.1395041e-11
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -163974,7 +163975,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 3.513702e-11
+    fadeCurrentValue: 1.1395041e-11
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -163998,7 +163999,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 3.513702e-11
+    fadeCurrentValue: 1.1395041e-11
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -170489,6 +170490,32 @@ RectTransform:
   m_AnchoredPosition: {x: -368, y: -70}
   m_SizeDelta: {x: 550, y: 600}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8116750886231050088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4562921240047602740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc9eb6b4b840a5547aa4a5eba688102a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  updateEveryXFrames: 5
+  enableHeadingColors: 1
+  heading1Size: 60
+  heading2Size: 50
+  heading3Size: 40
+  heading1Color: {r: 0.2794144, g: 0.44969848, b: 0.6509434, a: 1}
+  heading2Color: {r: 0.2784314, g: 0.4509804, b: 0.6509804, a: 1}
+  heading3Color: {r: 0.2784314, g: 0.4509804, b: 0.6509804, a: 1}
+  enableBoldColor: 1
+  boldColor: {r: 0.2784314, g: 0.4509804, b: 0.6509804, a: 1}
+  enableItalicColor: 1
+  italicColor: {r: 0.2784314, g: 0.4509804, b: 0.6509804, a: 1}
+  enableStrikeColor: 1
+  strikeColor: {r: 0.2784314, g: 0.4509804, b: 0.6509804, a: 1}
 --- !u!1 &8117536795462598057
 GameObject:
   m_ObjectHideFlags: 0
