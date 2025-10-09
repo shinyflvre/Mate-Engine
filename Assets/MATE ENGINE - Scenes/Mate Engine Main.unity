@@ -2233,6 +2233,8 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
+  - component: {fileID: 330585550}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -2374,6 +2376,122 @@ MonoBehaviour:
   m_BeforeTransparentBundles: []
   m_BeforeStackBundles: []
   m_AfterStackBundles: []
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a553514aa816494882e9186583f2d7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  shader: {fileID: 4800000, guid: 7977612334225ba4a8d9a04f4d8d97eb, type: 3}
+  radius: 2
+  samples: 16
+  depthIntensity: 1
+  normalIntensity: 0.75
+  cavityIntensity: 1
+  ridgeIntensity: 2
+  power: 1
+  cavityColor: {r: 0.066037714, g: 0.066037714, b: 0.066037714, a: 1}
+  ridgeColor: {r: 0, g: 0, b: 0, a: 1}
+  blendMode: 2
+  debugView: 0
+--- !u!114 &330585550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad9d70ea7b3834e459bd5fd3a4a6d47f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  shader: {fileID: 4800000, guid: 43f0949448f956547a11cb06e5b5a718, type: 3}
+  mat: {fileID: 0}
+  outline: 0
+  outlineColor:
+    r: 0
+    g: 0
+    b: 0
+    a: 1
+  outlineWidth: 1
+  outlineDepthWeight: 1
+  outlineNormalWeight: 1
+  outlineStrength: 0.6
+  doubleOutline: 0
+  innerOutlineColor:
+    r: 0
+    g: 0
+    b: 0
+    a: 1
+  outerOutlineColor:
+    r: 1
+    g: 1
+    b: 1
+    a: 1
+  innerOutlineWidth: 0.7
+  outerOutlineWidth: 1.6
+  doubleOutlineStrength: 0.6
+  lightRamp: 0
+  bandCount: 4
+  bandSoftness: 0.1
+  rampFloor: 0.2
+  rampStrength: 0.8
+  rim: 0
+  rimColor:
+    r: 1
+    g: 1
+    b: 1
+    a: 1
+  rimWidth: 1
+  rimBias: 0
+  rimIntensity: 1
+  rimStrength: 0.7
+  halftone: 0
+  halftoneScale: 64
+  halftoneAngle: 15
+  halftoneOpacity: 0.5
+  halftoneStrength: 0.5
+  crosshatch: 0
+  hatchDensity1: 64
+  hatchDensity2: 96
+  hatchOpacity: 0.55
+  hatchStrength: 0.6
+  posterizeSpec: 0
+  specThreshold: 0.7
+  specWidth: 0.1
+  specIntensity: 1
+  specStrength: 0.7
+  ssaoToon: 0
+  ssaoRadius: 0.6
+  ssaoBias: 0.02
+  ssaoIntensity: 0.7
+  ssaoSamples: 8
+  ssaoStrength: 0.6
+  edgeDarken: 0
+  xdogStrength: 0.6
+  xdogSigma: 1
+  edgeDarkenStrength: 0.5
+  flatBilateral: 0
+  bilateralSigma: 1.2
+  bilateralRange: 0.08
+  bilateralIterations: 1
+  orderedDither: 0
+  ditherStrength: 0.15
+  toonBloom: 1
+  bloomThreshold: 1
+  bloomIntensity: 1
+  bloomRadius: 1.2
+  manageDepth: 0
+  depthGuard: 0
+  depthCut: 1
+  prevDepthMode: 0
 --- !u!1 &353205791
 GameObject:
   m_ObjectHideFlags: 0
@@ -9675,6 +9793,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MEValueChanger
   targets:
+  - targetObject: {fileID: 330585543}
   - targetObject: {fileID: 2411184301990817844}
   - targetObject: {fileID: 8514213917360902510}
   - targetObject: {fileID: 8199926937260908627}
@@ -10814,7 +10933,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 5.1929847e-13
+  m_Intensity: 4.2444957e-13
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -43671,7 +43790,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.0385969e-12
+  m_Intensity: 8.4889913e-13
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -52069,7 +52188,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 7.789477e-13
+  m_Intensity: 6.3667436e-13
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -165590,7 +165709,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 2.5964924e-13
+    fadeCurrentValue: 2.1222478e-13
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -165614,7 +165733,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 2.5964924e-13
+    fadeCurrentValue: 2.1222478e-13
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -165638,7 +165757,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 2.5964924e-13
+    fadeCurrentValue: 2.1222478e-13
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
