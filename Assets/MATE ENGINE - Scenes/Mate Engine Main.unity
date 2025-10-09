@@ -10814,7 +10814,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 5.7439746e-13
+  m_Intensity: 5.1929847e-13
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -43671,7 +43671,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.1487949e-12
+  m_Intensity: 1.0385969e-12
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -52069,7 +52069,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 8.6159617e-13
+  m_Intensity: 7.789477e-13
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -87536,19 +87536,11 @@ MonoBehaviour:
   Colliders:
   - Offset: {x: 0, y: 0, z: 0}
     Radius: 0.07
-  - Offset: {x: 0, y: -0.109981775, z: 0.0020023729}
+  - Offset: {x: 0, y: -0.109981775, z: 0}
     Radius: 0.07
-  - Offset: {x: 0, y: -0.20996517, z: 0.0038227118}
+  - Offset: {x: 0, y: -0.20996517, z: 0}
     Radius: 0.05
-  - Offset: {x: 0, y: -0.2999503, z: 0.0054610176}
-    Radius: 0.05
-  - Offset: {x: -0.11, y: 0, z: 0.000000016763806}
-    Radius: 0.07
-  - Offset: {x: -0.11, y: -0.109981775, z: 0.0020023896}
-    Radius: 0.07
-  - Offset: {x: -0.0855127, y: -0.20996523, z: 0.0038227248}
-    Radius: 0.05
-  - Offset: {x: -0.08156072, y: -0.29995033, z: 0.00546103}
+  - Offset: {x: 0, y: -0.2999503, z: 0}
     Radius: 0.05
   m_gizmoColor: {r: 1, g: 0, b: 1, a: 1}
 --- !u!224 &1114085878789188572
@@ -110009,19 +110001,11 @@ MonoBehaviour:
   Colliders:
   - Offset: {x: 0, y: 0, z: 0}
     Radius: 0.07
-  - Offset: {x: -0.000000018626451, y: -0.109981775, z: -0.0020023733}
+  - Offset: {x: 0, y: -0.109981775, z: 0}
     Radius: 0.07
-  - Offset: {x: -0.000000033527613, y: -0.20996517, z: -0.0038227122}
+  - Offset: {x: 0, y: -0.20996517, z: 0}
     Radius: 0.05
-  - Offset: {x: -0.000000048428774, y: -0.2999503, z: -0.0054610176}
-    Radius: 0.05
-  - Offset: {x: 0.11, y: 0, z: 0}
-    Radius: 0.07
-  - Offset: {x: 0.109999985, y: -0.109981775, z: -0.0020023733}
-    Radius: 0.07
-  - Offset: {x: 0.08551267, y: -0.20996523, z: -0.0038227122}
-    Radius: 0.05
-  - Offset: {x: 0.08156068, y: -0.29995033, z: -0.0054610185}
+  - Offset: {x: 0, y: -0.2999503, z: 0}
     Radius: 0.05
   m_gizmoColor: {r: 1, g: 0, b: 1, a: 1}
 --- !u!1 &2817879299205711723
@@ -140089,6 +140073,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 872183117449973968}
+  - component: {fileID: 5300930068424940757}
   m_Layer: 10
   m_Name: Hips
   m_TagString: Untagged
@@ -140096,6 +140081,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &5300930068424940757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5300930068424940756}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 646b65a4a57afd34d8c4ed557efb46a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRM::VRM.VRMSpringBoneColliderGroup
+  Colliders:
+  - Offset: {x: 0, y: -0.03, z: 0}
+    Radius: 0.09
+  - Offset: {x: 0, y: -0.09, z: 0}
+    Radius: 0.09
+  - Offset: {x: 0, y: -0.2, z: 0}
+    Radius: 0.09
+  m_gizmoColor: {r: 1, g: 0.42223793, b: 0, a: 1}
 --- !u!1 &5301808323974660523
 GameObject:
   m_ObjectHideFlags: 0
@@ -148215,7 +148220,7 @@ MonoBehaviour:
   m_comment: Skirt_Wing
   m_gizmoColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   m_stiffnessForce: 0.7
-  m_gravityPower: 0
+  m_gravityPower: 1
   m_gravityDir: {x: 0, y: -1, z: 0}
   m_dragForce: 0.4
   m_center: {fileID: 0}
@@ -148238,6 +148243,7 @@ MonoBehaviour:
   ColliderGroups:
   - {fileID: 2815491171928288942}
   - {fileID: 1103295137862041075}
+  - {fileID: 5300930068424940757}
   m_updateType: 0
 --- !u!1 &5783608690271897076
 GameObject:
@@ -165584,7 +165590,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 2.8719873e-13
+    fadeCurrentValue: 2.5964924e-13
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -165608,7 +165614,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 2.8719873e-13
+    fadeCurrentValue: 2.5964924e-13
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -165632,7 +165638,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 2.8719873e-13
+    fadeCurrentValue: 2.5964924e-13
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
