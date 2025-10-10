@@ -2412,86 +2412,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad9d70ea7b3834e459bd5fd3a4a6d47f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  shader: {fileID: 4800000, guid: 43f0949448f956547a11cb06e5b5a718, type: 3}
-  mat: {fileID: 0}
-  outline: 0
-  outlineColor:
-    r: 0
-    g: 0
-    b: 0
-    a: 1
-  outlineWidth: 1
-  outlineDepthWeight: 1
-  outlineNormalWeight: 1
-  outlineStrength: 0.6
-  doubleOutline: 0
-  innerOutlineColor:
-    r: 0
-    g: 0
-    b: 0
-    a: 1
-  outerOutlineColor:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  innerOutlineWidth: 0.7
-  outerOutlineWidth: 1.6
-  doubleOutlineStrength: 0.6
-  lightRamp: 0
-  bandCount: 4
-  bandSoftness: 0.1
-  rampFloor: 0.2
-  rampStrength: 0.8
-  rim: 0
-  rimColor:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  rimWidth: 1
-  rimBias: 0
-  rimIntensity: 1
-  rimStrength: 0.7
-  halftone: 0
-  halftoneScale: 64
-  halftoneAngle: 15
-  halftoneOpacity: 0.5
-  halftoneStrength: 0.5
-  crosshatch: 0
-  hatchDensity1: 64
-  hatchDensity2: 96
-  hatchOpacity: 0.55
-  hatchStrength: 0.6
-  posterizeSpec: 0
-  specThreshold: 0.7
-  specWidth: 0.1
-  specIntensity: 1
-  specStrength: 0.7
-  ssaoToon: 0
-  ssaoRadius: 0.6
-  ssaoBias: 0.02
-  ssaoIntensity: 0.7
-  ssaoSamples: 8
-  ssaoStrength: 0.6
-  edgeDarken: 0
-  xdogStrength: 0.6
-  xdogSigma: 1
-  edgeDarkenStrength: 0.5
-  flatBilateral: 0
-  bilateralSigma: 1.2
-  bilateralRange: 0.08
-  bilateralIterations: 1
-  orderedDither: 0
-  ditherStrength: 0.15
-  toonBloom: 1
-  bloomThreshold: 1
-  bloomIntensity: 1
-  bloomRadius: 1.2
-  manageDepth: 0
-  depthGuard: 0
-  depthCut: 1
-  prevDepthMode: 0
 --- !u!1 &353205791
 GameObject:
   m_ObjectHideFlags: 0
@@ -10933,7 +10853,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 4.2444957e-13
+  m_Intensity: 2.6512302e-13
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -43790,7 +43710,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 8.4889913e-13
+  m_Intensity: 5.3024604e-13
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -52188,7 +52108,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 6.3667436e-13
+  m_Intensity: 3.9768454e-13
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -56351,6 +56271,7 @@ MonoBehaviour:
   isDragging: 0
   isDancing: 1
   isIdle: 0
+  enableHusbandoMode: 0
 --- !u!114 &1758352181
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56382,6 +56303,7 @@ MonoBehaviour:
   avatarAnimator: {fileID: 5823227879768727422}
   regions:
   - name: Head
+    IsHusbando: 0
     targetBone: 10
     offset: {x: 0, y: 0.1, z: 0}
     worldOffset: {x: 0, y: 0, z: 0}
@@ -56410,6 +56332,7 @@ MonoBehaviour:
     wasHovering: 0
     bone: {fileID: 0}
   - name: Intimate Down
+    IsHusbando: 0
     targetBone: 7
     offset: {x: 0, y: -0.1, z: 0}
     worldOffset: {x: 0, y: 0, z: 0}
@@ -56424,40 +56347,6 @@ MonoBehaviour:
     - {fileID: 8300000, guid: b9ac9d5a22dade640bb1a19c2ef12e4c, type: 3}
     - {fileID: 8300000, guid: f36a3e86c0c19fe408b548b3606569ce, type: 3}
     hoverAnimation: {fileID: 7400000, guid: b66f0269d52c2b140a5a7135e3a5df76, type: 2}
-    faceAnimation: {fileID: 0}
-    enableHoverObject: 0
-    bindHoverObjectToBone: 0
-    enableLayeredSound: 0
-    hoverObject: {fileID: 0}
-    despawnAfterSeconds: 5
-    layeredVoiceClips: []
-    wasHovering: 0
-    bone: {fileID: 0}
-  - name: Left Hand Smile
-    targetBone: 17
-    offset: {x: 0, y: 0, z: 0}
-    worldOffset: {x: 0, y: 0, z: 0}
-    hoverRadius: 0.1
-    gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
-    voiceClips: []
-    hoverAnimation: {fileID: 0}
-    faceAnimation: {fileID: 0}
-    enableHoverObject: 0
-    bindHoverObjectToBone: 0
-    enableLayeredSound: 0
-    hoverObject: {fileID: 0}
-    despawnAfterSeconds: 5
-    layeredVoiceClips: []
-    wasHovering: 0
-    bone: {fileID: 0}
-  - name: Right Hand Smile
-    targetBone: 18
-    offset: {x: 0, y: 0, z: 0}
-    worldOffset: {x: 0, y: 0, z: 0}
-    hoverRadius: 0.1
-    gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
-    voiceClips: []
-    hoverAnimation: {fileID: 0}
     faceAnimation: {fileID: 0}
     enableHoverObject: 0
     bindHoverObjectToBone: 0
@@ -85946,6 +85835,7 @@ MonoBehaviour:
   isDragging: 0
   isDancing: 0
   isIdle: 0
+  enableHusbandoMode: 0
 --- !u!224 &850878141744902960
 RectTransform:
   m_ObjectHideFlags: 0
@@ -106990,6 +106880,7 @@ MonoBehaviour:
   avatarAnimator: {fileID: 5823227879768727422}
   regions:
   - name: Head
+    IsHusbando: 0
     targetBone: 10
     offset: {x: 0, y: 0.1, z: 0}
     worldOffset: {x: 0, y: 0, z: 0}
@@ -107018,6 +106909,7 @@ MonoBehaviour:
     wasHovering: 0
     bone: {fileID: 0}
   - name: Intimate Down
+    IsHusbando: 0
     targetBone: 7
     offset: {x: 0, y: -0.1, z: 0}
     worldOffset: {x: 0, y: 0, z: 0}
@@ -107032,40 +106924,6 @@ MonoBehaviour:
     - {fileID: 8300000, guid: b9ac9d5a22dade640bb1a19c2ef12e4c, type: 3}
     - {fileID: 8300000, guid: f36a3e86c0c19fe408b548b3606569ce, type: 3}
     hoverAnimation: {fileID: 7400000, guid: b66f0269d52c2b140a5a7135e3a5df76, type: 2}
-    faceAnimation: {fileID: 0}
-    enableHoverObject: 0
-    bindHoverObjectToBone: 0
-    enableLayeredSound: 0
-    hoverObject: {fileID: 0}
-    despawnAfterSeconds: 5
-    layeredVoiceClips: []
-    wasHovering: 0
-    bone: {fileID: 0}
-  - name: Left Hand Smile
-    targetBone: 17
-    offset: {x: 0, y: 0, z: 0}
-    worldOffset: {x: 0, y: 0, z: 0}
-    hoverRadius: 0.1
-    gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
-    voiceClips: []
-    hoverAnimation: {fileID: 0}
-    faceAnimation: {fileID: 0}
-    enableHoverObject: 0
-    bindHoverObjectToBone: 0
-    enableLayeredSound: 0
-    hoverObject: {fileID: 0}
-    despawnAfterSeconds: 5
-    layeredVoiceClips: []
-    wasHovering: 0
-    bone: {fileID: 0}
-  - name: Right Hand Smile
-    targetBone: 18
-    offset: {x: 0, y: 0, z: 0}
-    worldOffset: {x: 0, y: 0, z: 0}
-    hoverRadius: 0.1
-    gizmoColor: {r: 0.7192278, g: 0, b: 1, a: 1}
-    voiceClips: []
-    hoverAnimation: {fileID: 0}
     faceAnimation: {fileID: 0}
     enableHoverObject: 0
     bindHoverObjectToBone: 0
@@ -119659,7 +119517,7 @@ Animator:
   m_GameObject: {fileID: 8514213917360902510}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 1da04ebca770d0b4fa87ca3b1d45c673, type: 2}
-  m_Controller: {fileID: 9100000, guid: f2a0cbc640bd53e47844a24c5b28028f, type: 2}
+  m_Controller: {fileID: 9100000, guid: a7aa1d6f504b53b4e81ae05602ae159e, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -148975,7 +148833,7 @@ Animator:
   m_GameObject: {fileID: 2411184301990817844}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 1da04ebca770d0b4fa87ca3b1d45c673, type: 2}
-  m_Controller: {fileID: 9100000, guid: f2a0cbc640bd53e47844a24c5b28028f, type: 2}
+  m_Controller: {fileID: 9100000, guid: a7aa1d6f504b53b4e81ae05602ae159e, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -165709,7 +165567,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 2.1222478e-13
+    fadeCurrentValue: 1.3256151e-13
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -165733,7 +165591,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 2.1222478e-13
+    fadeCurrentValue: 1.3256151e-13
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -165757,7 +165615,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 2.1222478e-13
+    fadeCurrentValue: 1.3256151e-13
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -167265,7 +167123,7 @@ MonoBehaviour:
   loadVRMButton: {fileID: 0}
   mainModel: {fileID: 2411184301990817844}
   customModelOutput: {fileID: 638481094}
-  animatorController: {fileID: 9100000, guid: f2a0cbc640bd53e47844a24c5b28028f, type: 2}
+  animatorController: {fileID: 9100000, guid: a7aa1d6f504b53b4e81ae05602ae159e, type: 2}
   componentTemplatePrefab: {fileID: 8514213917360902510}
 --- !u!222 &7513069567772365292
 CanvasRenderer:
@@ -171537,7 +171395,7 @@ MonoBehaviour:
   dontDestroyOnLoad: 1
   contextSize: 16384
   batchSize: 512
-  model: llama-3.2-3b-instruct-q4_k_m.gguf
+  model: Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf
   chatTemplate: llama3 chat
   lora: 
   loraWeights: 
@@ -171550,7 +171408,7 @@ MonoBehaviour:
   minContextLength: 0
   maxContextLength: 131072
   embeddingsOnly: 0
-  embeddingLength: 3072
+  embeddingLength: 4096
 --- !u!114 &8018179413771216032
 MonoBehaviour:
   m_ObjectHideFlags: 0
