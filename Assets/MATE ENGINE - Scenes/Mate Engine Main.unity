@@ -10702,6 +10702,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1987095124}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &585976755
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 585976757}
+  - component: {fileID: 585976756}
+  m_Layer: 0
+  m_Name: DANCE_MOD_EXAMPLE
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &585976756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 585976755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82afb0ce5a6232e42a7a27cd89608207, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  controller: {fileID: 9100000, guid: 4b1d4cafbe160324184c8cf3caaadc28, type: 2}
+  danceClip: {fileID: 7400000, guid: e5557a0e303847344b445e52d2750850, type: 2}
+  song: {fileID: 8300000, guid: 90cdc8246a00e074db2b48a7e9cf4a5f, type: 3}
+  songName: This is a cool song!
+  songAuthor: Author
+  mmdAuthor: Author
+  placeholderClipName: CUSTOM_DANCE
+--- !u!4 &585976757
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 585976755}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &589794182
 GameObject:
   m_ObjectHideFlags: 0
@@ -12368,7 +12419,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 1.2870173e-14
+  m_Intensity: 8.892033e-15
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -13137,6 +13188,7 @@ Transform:
   - {fileID: 1247369942}
   - {fileID: 1465432984}
   - {fileID: 2051773361}
+  - {fileID: 1552875457}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &803156799
@@ -45758,7 +45810,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 2.5740345e-14
+  m_Intensity: 1.7784067e-14
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -59990,7 +60042,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.930526e-14
+  m_Intensity: 1.333805e-14
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -62142,7 +62194,7 @@ GameObject:
   - component: {fileID: 1552875457}
   - component: {fileID: 1552875456}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: CustomDanceAPI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62186,12 +62238,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1552875455}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.85428, y: -0.61578, z: 2.02}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -362.93582, y: -244.73766, z: 144.84178}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 794148441}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1554093025
 GameObject:
@@ -179232,7 +179284,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 6.4350863e-15
+    fadeCurrentValue: 4.4460166e-15
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -179256,7 +179308,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 6.4350863e-15
+    fadeCurrentValue: 4.4460166e-15
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -179280,7 +179332,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 6.4350863e-15
+    fadeCurrentValue: 4.4460166e-15
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -210104,6 +210156,6 @@ SceneRoots:
   - {fileID: 1590325913}
   - {fileID: 214894753}
   - {fileID: 729955293}
+  - {fileID: 585976757}
   - {fileID: 1382623601}
   - {fileID: 1928981197}
-  - {fileID: 1552875457}
