@@ -119,6 +119,85 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &7162580
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7162581}
+  - component: {fileID: 7162583}
+  - component: {fileID: 7162582}
+  m_Layer: 5
+  m_Name: SONG NAME FALLBACK
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7162581
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7162580}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 520060001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -143}
+  m_SizeDelta: {x: 525, y: 70}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &7162582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7162580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.84313726, g: 0.85882354, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
+    m_FontSize: 26
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 0
+    m_MaxSize: 245
+    m_Alignment: 1
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
+    m_LineSpacing: 1
+  m_Text: Play a Custom Dance File!
+--- !u!222 &7162583
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7162580}
+  m_CullTransparentMesh: 1
 --- !u!1 &16579843
 GameObject:
   m_ObjectHideFlags: 0
@@ -9022,7 +9101,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &411186581
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10660,6 +10739,7 @@ Transform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 411186581}
+  - {fileID: 7162581}
   - {fileID: 1087778564}
   - {fileID: 1248140389}
   - {fileID: 775227846}
@@ -12313,8 +12393,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -25, y: -0.00016574963}
-  m_SizeDelta: {x: 25, y: 180}
+  m_AnchoredPosition: {x: 0, y: -0.00016574963}
+  m_SizeDelta: {x: 0, y: 180}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &762255851
 MonoBehaviour:
@@ -12384,7 +12464,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 2.6070944e-15
+  m_Intensity: 1.1832937e-15
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -46010,7 +46090,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 5.2141887e-15
+  m_Intensity: 2.3665874e-15
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -60011,7 +60091,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 3.9106414e-15
+  m_Intensity: 1.7749406e-15
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -62190,6 +62270,10 @@ MonoBehaviour:
   playingNowText: {fileID: 411186583}
   playTimeText: {fileID: 1087778566}
   maxPlayTimeText: {fileID: 1248140391}
+  authorText: {fileID: 0}
+  useFallbackFont: 1
+  playingNowFallbackText: {fileID: 7162582}
+  authorFallbackText: {fileID: 0}
   audioSource: {fileID: 1580072054}
   danceLayerName: Base Layer
   danceStateName: Custom Dance
@@ -62198,7 +62282,6 @@ MonoBehaviour:
   contentObject: {fileID: 762255850}
   prefab: {fileID: 5668500061367199466, guid: 8c3a714c5bb849f4a8d7e882b5b6d7ea, type: 3}
   songPlayButton: {fileID: 0}
-  authorText: {fileID: 0}
   streamingSubfolder: CustomDances
   modsFolderName: Mods
 --- !u!4 &1552875457
@@ -66854,26 +66937,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52c4190c29bc3614d827987bee775b1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dragStartClip: {fileID: 8300000, guid: 1bcc26d5fd23e174d8ee9348287fa26b, type: 3}
-  dragStopClip: {fileID: 8300000, guid: 8d7615b008f1dd44896b205f2be80c9b, type: 3}
-  petRegionOverrides:
-  - regionName: Intimate Down
-    fallbackRegionIndex: 0
-    overrideVoiceClips: 1
-    voiceMapping: 0
-    voiceClips:
-    - {fileID: 8300000, guid: ecec0a226a29f1f4ab8945585b280fc9, type: 3}
-    - {fileID: 8300000, guid: ecec0a226a29f1f4ab8945585b280fc9, type: 3}
-    - {fileID: 8300000, guid: ecec0a226a29f1f4ab8945585b280fc9, type: 3}
-    overrideLayeredClips: 1
-    layeredMapping: 0
-    layeredClips: []
-  applyOnEnable: 1
-  revertOnDisable: 1
-  autoWatchForNewHandlers: 1
-  autoBindAnimator: 1
-  fixEmptyStateWhitelist: 1
-  watchInterval: 0.5
 --- !u!4 &1928981197
 Transform:
   m_ObjectHideFlags: 0
@@ -121043,6 +121106,7 @@ GameObject:
   - component: {fileID: 2039198381670582494}
   - component: {fileID: 8924917334924735494}
   - component: {fileID: 329763444031835575}
+  - component: {fileID: 8924917334924735517}
   - component: {fileID: 1758352174}
   - component: {fileID: 1758352175}
   - component: {fileID: 1758352181}
@@ -151438,12 +151502,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animator: {fileID: 3413798298612318513}
   rules:
-  - stateOrParameterName: Dance
+  - stateOrParameterNames:
+    - Dance
+    - Custom Dance
     useParameter: 0
     targetBone: 17
     linkedObjects:
     - {fileID: 3350257819972196684}
-  - stateOrParameterName: Dance
+  - stateOrParameterNames:
+    - Dance
+    - Custom Dance
     useParameter: 0
     targetBone: 18
     linkedObjects:
@@ -179371,7 +179439,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 1.3035472e-15
+    fadeCurrentValue: 5.9164685e-16
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -179395,7 +179463,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 1.3035472e-15
+    fadeCurrentValue: 5.9164685e-16
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -179419,7 +179487,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 1.3035472e-15
+    fadeCurrentValue: 5.9164685e-16
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -193801,6 +193869,7 @@ GameObject:
   - component: {fileID: 1281655914326947724}
   - component: {fileID: 3413798298612318513}
   - component: {fileID: 1446632930138675072}
+  - component: {fileID: 8514213917360902515}
   - component: {fileID: 845744239281396365}
   - component: {fileID: 8263517565498391190}
   - component: {fileID: 1500773514447301839}
@@ -194102,6 +194171,25 @@ MonoBehaviour:
   allowedStates:
   - Drag
   stateLayerIndex: 0
+--- !u!114 &8514213917360902515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8514213917360902510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e950fcd22393d74b94580b61e879e1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AvatarRebindHandler
+  rebindOnEnable: 1
+  rebindOnStart: 1
+  waitFrames: 1
+  setCullingAlwaysAnimate: 1
+  softControllerNudge: 1
+  hardControllerNudge: 0
+  rebindUniversalBlendshapes: 1
 --- !u!222 &8517637863078568013
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -207506,12 +207594,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animator: {fileID: 5823227879768727422}
   rules:
-  - stateOrParameterName: Dance
+  - stateOrParameterNames:
+    - Dance
+    - Custom Dance
     useParameter: 0
     targetBone: 17
     linkedObjects:
     - {fileID: 3350257819972196684}
-  - stateOrParameterName: Dance
+  - stateOrParameterNames:
+    - Dance
+    - Custom Dance
     useParameter: 0
     targetBone: 18
     linkedObjects:
@@ -207737,6 +207829,8 @@ MonoBehaviour:
   - componentTypeName: AvatarRandomMessages
     disableInBigScreen: 0
   - componentTypeName: AvatarSwayController
+    disableInBigScreen: 0
+  - componentTypeName: AvatarRebindHandler
     disableInBigScreen: 0
 --- !u!114 &8924917334924735512
 MonoBehaviour:
@@ -208028,6 +208122,25 @@ MonoBehaviour:
   allowedStates:
   - Drag
   stateLayerIndex: 0
+--- !u!114 &8924917334924735517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2411184301990817844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e950fcd22393d74b94580b61e879e1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AvatarRebindHandler
+  rebindOnEnable: 1
+  rebindOnStart: 1
+  waitFrames: 1
+  setCullingAlwaysAnimate: 1
+  softControllerNudge: 1
+  hardControllerNudge: 0
+  rebindUniversalBlendshapes: 1
 --- !u!4 &8932384755772289895
 Transform:
   m_ObjectHideFlags: 0

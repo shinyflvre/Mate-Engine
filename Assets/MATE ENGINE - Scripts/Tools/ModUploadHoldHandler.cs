@@ -126,22 +126,15 @@ public class ModUploadHoldHandler : MonoBehaviour, IPointerDownHandler, IPointer
     void StartUpload()
     {
         ClearError();
-        if (SteamWorkshopHandler.Instance == null) { SetError("Steam not initialized"); return; }
         if (modBtn == null || string.IsNullOrEmpty(modBtn.filePath)) { SetError("Missing file"); return; }
         if (IsThumbnailMissingOrTooBig()) { SetError("Thumbnail required (≤2MB)"); return; }
 
-        SteamWorkshopHandler.Instance.UploadMod(
-            modBtn.filePath,
-            modBtn.displayName,
-            modBtn.author,
-            modBtn.isNSFW,
-            modBtn.thumbnailPath,
-            ResolveWorkshopIdForPath(modBtn.filePath),
-            modBtn.progressBar != null ? modBtn.progressBar : progressSlider
-        );
+        if (modBtn.progressBar == null && progressSlider != null) modBtn.progressBar = progressSlider;
 
+        modBtn.UploadNow();   
         SetLabel("Uploading");
     }
+
 
     void UpdateLabel()
     {

@@ -21,6 +21,12 @@ namespace CustomDancePlayer
         public TMP_Text playingNowText;
         public TMP_Text playTimeText;
         public TMP_Text maxPlayTimeText;
+        public TMP_Text authorText;
+
+        [Header("UI Fallback")]
+        public bool useFallbackFont = false;
+        public Text playingNowFallbackText;
+        public Text authorFallbackText;
 
         [Header("Sound")]
         public AudioSource audioSource;
@@ -38,7 +44,6 @@ namespace CustomDancePlayer
         public Transform contentObject;
         public GameObject prefab;
         public Button songPlayButton;
-        public TMP_Text authorText;
 
         [Header("Folders")]
         public string streamingSubfolder = "CustomDances";
@@ -65,8 +70,7 @@ namespace CustomDancePlayer
         HashSet<string> mmdBlendShapeNames = new HashSet<string>(new[]{
         "まばたき","ウィンク","ウィンク２","ウィンク右","笑い","なごみ","びっくり","ジト目","瞳小","キリッ","星目","はぁと","はちゅ目","はっ","ハイライト消し","怒るいい子！",
         "あ","い","う","え","お","えーん","ん","▲","口","ω口","はんっ！","にっこり","にやり","にやり２","べろっ","てへぺろ","口角上げ","口角下げ","口横広げ","真面目","上下","困る","怒り","照れ","涙","すぼめ"
-},      StringComparer.Ordinal);
-
+        }, StringComparer.Ordinal);
 
         class DanceEntry
         {
@@ -97,10 +101,18 @@ namespace CustomDancePlayer
 
         void Awake()
         {
-            if (playingNowText != null) defaultPlayingNowText = playingNowText.text;
+            if (!useFallbackFont)
+            {
+                if (playingNowText != null) defaultPlayingNowText = playingNowText.text;
+                if (authorText != null) defaultAuthorText = string.IsNullOrWhiteSpace(authorText.text) ? unknownAuthorLabel : authorText.text;
+            }
+            else
+            {
+                if (playingNowFallbackText != null) defaultPlayingNowText = playingNowFallbackText.text;
+                if (authorFallbackText != null) defaultAuthorText = string.IsNullOrWhiteSpace(authorFallbackText.text) ? unknownAuthorLabel : authorFallbackText.text;
+            }
             if (playTimeText != null) defaultPlayTimeText = playTimeText.text;
             if (maxPlayTimeText != null) defaultMaxPlayTimeText = maxPlayTimeText.text;
-            if (authorText != null) defaultAuthorText = string.IsNullOrWhiteSpace(authorText.text) ? unknownAuthorLabel : authorText.text;
             BindUI();
         }
 
@@ -122,10 +134,7 @@ namespace CustomDancePlayer
             RefreshAnimatorIfChanged();
 
             bool dancingOn = animator != null && HasBool(customDancingParam) && animator.GetBool(customDancingParam);
-            if (isPlaying && !dancingOn)
-            {
-                StopAndUnload();
-            }
+            if (isPlaying && !dancingOn) StopAndUnload();
 
             float total = currentTotalSeconds;
             float elapsed = 0f;
@@ -138,10 +147,7 @@ namespace CustomDancePlayer
                     elapsed = audioSource.time;
                     currentTotalSeconds = total;
                 }
-                else
-                {
-                    elapsed = Mathf.Clamp(Time.time - playStartTime, 0f, total);
-                }
+                else elapsed = Mathf.Clamp(Time.time - playStartTime, 0f, total);
             }
 
             if (progressSlider != null && total > 0f) progressSlider.value = Mathf.Clamp01(elapsed / total);
@@ -154,7 +160,6 @@ namespace CustomDancePlayer
                 bool timeReached = elapsed >= total - 0.05f;
                 if (audioEnded || timeReached) TryAutoNext();
             }
-
         }
 
         bool IsMMDName(string n)
@@ -183,7 +188,6 @@ namespace CustomDancePlayer
                 }
             }
         }
-
 
         bool HasBool(string name)
         {
@@ -398,11 +402,25 @@ namespace CustomDancePlayer
 
                 var go = Instantiate(prefab, contentObject);
 
-                var title = FindChildByName<TMP_Text>(go.transform, "Title");
-                if (title != null) title.text = e.id;
+                var titleTMP = FindChildByName<TMP_Text>(go.transform, "Title");
+                var authorTMP = FindChildByName<TMP_Text>(go.transform, "Author");
+                var titleFB = FindChildByName<Text>(go.transform, "TitleFallback");
+                var authorFB = FindChildByName<Text>(go.transform, "AuthorFallback");
 
-                var author = FindChildByName<TMP_Text>(go.transform, "Author");
-                if (author != null) author.text = string.IsNullOrWhiteSpace(e.author) ? "Author: Unknown" : e.author;
+                if (useFallbackFont && (titleFB != null || authorFB != null))
+                {
+                    if (titleFB != null) { titleFB.text = e.id; titleFB.gameObject.SetActive(true); }
+                    if (authorFB != null) { authorFB.text = string.IsNullOrWhiteSpace(e.author) ? unknownAuthorLabel : e.author; authorFB.gameObject.SetActive(true); }
+                    if (titleTMP != null) titleTMP.gameObject.SetActive(false);
+                    if (authorTMP != null) authorTMP.gameObject.SetActive(false);
+                }
+                else
+                {
+                    if (titleTMP != null) { titleTMP.text = e.id; titleTMP.gameObject.SetActive(true); }
+                    if (authorTMP != null) { authorTMP.text = string.IsNullOrWhiteSpace(e.author) ? unknownAuthorLabel : e.author; authorTMP.gameObject.SetActive(true); }
+                    if (titleFB != null) titleFB.gameObject.SetActive(false);
+                    if (authorFB != null) authorFB.gameObject.SetActive(false);
+                }
 
                 Button btn = FindChildByName<Button>(go.transform, "Button");
                 if (btn == null)
@@ -444,7 +462,6 @@ namespace CustomDancePlayer
             if (stateHash == 0) stateHash = Animator.StringToHash(danceStateName);
             if (placeholderClipCached == null) placeholderClipCached = FindPlaceholderClip(defaultController, placeholderClipName);
             return true;
-
         }
 
         AnimationClip FindPlaceholderClip(RuntimeAnimatorController ctrl, string name)
@@ -553,7 +570,6 @@ namespace CustomDancePlayer
             StartCoroutine(UnloadUnusedAssetsRoutine());
         }
 
-
         void StopImmediateForRestart()
         {
             ResetMMDBlendShapes();
@@ -574,9 +590,6 @@ namespace CustomDancePlayer
             }
             isPlaying = false;
         }
-
-
-
 
         public void StopPlay()
         {
@@ -603,21 +616,34 @@ namespace CustomDancePlayer
 
         void UpdatePlayingNowLabel(string nameOrNull)
         {
-            if (playingNowText == null) return;
-            playingNowText.text = string.IsNullOrEmpty(nameOrNull) ? defaultPlayingNowText : nameOrNull;
+            if (useFallbackFont && playingNowFallbackText != null)
+            {
+                playingNowFallbackText.text = string.IsNullOrEmpty(nameOrNull) ? defaultPlayingNowText : nameOrNull;
+                if (playingNowText != null) playingNowText.text = "";
+                return;
+            }
+            if (playingNowText != null) playingNowText.text = string.IsNullOrEmpty(nameOrNull) ? defaultPlayingNowText : nameOrNull;
         }
 
         void UpdateAuthorLabel(string authorOrNull)
         {
+            if (useFallbackFont && authorFallbackText != null)
+            {
+                if (string.IsNullOrWhiteSpace(authorOrNull))
+                {
+                    authorFallbackText.text = string.IsNullOrWhiteSpace(defaultAuthorText) ? unknownAuthorLabel : defaultAuthorText;
+                }
+                else authorFallbackText.text = authorOrNull;
+                if (authorText != null) authorText.text = "";
+                return;
+            }
+
             if (authorText == null) return;
             if (string.IsNullOrWhiteSpace(authorOrNull))
             {
                 authorText.text = string.IsNullOrWhiteSpace(defaultAuthorText) ? unknownAuthorLabel : defaultAuthorText;
             }
-            else
-            {
-                authorText.text = authorOrNull;
-            }
+            else authorText.text = authorOrNull;
         }
 
         void UpdateTimeLabels(float elapsed, float total)
@@ -641,23 +667,24 @@ namespace CustomDancePlayer
             entries.Clear();
             byId.Clear();
         }
+
         IEnumerator UnloadUnusedAssetsRoutine()
         {
             yield return Resources.UnloadUnusedAssets();
         }
+
         void TryAutoNext()
         {
             if (autoNextScheduled) return;
             autoNextScheduled = true;
             StartCoroutine(AutoNextCo());
         }
+
         IEnumerator AutoNextCo()
         {
             yield return null;
             PlayNext();
             autoNextScheduled = false;
         }
-
-
     }
 }
