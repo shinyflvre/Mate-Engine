@@ -12493,7 +12493,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 9.352063e-17
+  m_Intensity: 8.5982725e-17
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -46387,7 +46387,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.8704126e-16
+  m_Intensity: 1.7196545e-16
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -60487,7 +60487,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.4028094e-16
+  m_Intensity: 1.2897408e-16
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -137156,21 +137156,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 874cfc08f1e5e6c4ba627d31abec5198, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hueShift: 0
-  saturation: 0.5
-  particleSystems:
-  - {fileID: 5717014240371207696}
-  - {fileID: 1614711442792210986}
-  - {fileID: 1997679553}
-  - {fileID: 928552080}
-  - {fileID: 1348806380}
-  - {fileID: 370106115}
-  lastHue: -1
-  lastSat: -1
-  circleSelectors: []
-  extraHueMaterials:
-  - {fileID: 2100000, guid: cee35382f7f30a849836e533c6880e91, type: 2}
-  initialized: 0
 --- !u!114 &3817313418390858693
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -155408,6 +155393,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d2272cc4415e1a4aab05ad3a979f8bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  bubbleMaterial: {fileID: 2100000, guid: 9cddfa8368b850449bc63c86fa6b0220, type: 2}
   enableBigScreenAlarm: 1
   targetHour: 0
   targetMinute: 0
@@ -155421,7 +155407,7 @@ MonoBehaviour:
   alarmText: Wake up! This is your alarm!
   chatContainer: {fileID: 8941107204404167316}
   bubbleSprite: {fileID: 21300000, guid: 7f5b8d8ec16099b49a0d8a41bf746138, type: 3}
-  bubbleColor: {r: 0.07450981, g: 0.11764706, b: 0.16862746, a: 1}
+  bubbleColor: {r: 1, g: 1, b: 1, a: 1}
   fontColor: {r: 1, g: 1, b: 1, a: 1}
   font: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
   fontSize: 26
@@ -176281,6 +176267,8 @@ MonoBehaviour:
     disableInBigScreen: 0
   - componentTypeName: AvatarSwayController
     disableInBigScreen: 0
+  - componentTypeName: AvatarRebindHandler
+    disableInBigScreen: 0
 --- !u!222 &6806614769129083445
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -179871,7 +179859,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 4.6760315e-17
+    fadeCurrentValue: 4.2991362e-17
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -179895,7 +179883,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 4.6760315e-17
+    fadeCurrentValue: 4.2991362e-17
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -179919,7 +179907,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 4.6760315e-17
+    fadeCurrentValue: 4.2991362e-17
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -194371,6 +194359,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ddea70f56be0334290bea22dd7d5fd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  bubbleMaterial: {fileID: 2100000, guid: 9cddfa8368b850449bc63c86fa6b0220, type: 2}
   localizationTable: Languages (UI)
   enableRandomMessages: 1
   minDelay: 5
@@ -194505,7 +194494,7 @@ MonoBehaviour:
     isHusbando: 0
   chatContainer: {fileID: 1255658987}
   bubbleSprite: {fileID: 21300000, guid: 7f5b8d8ec16099b49a0d8a41bf746138, type: 3}
-  bubbleColor: {r: 0.07450981, g: 0.11764706, b: 0.16862746, a: 1}
+  bubbleColor: {r: 1, g: 1, b: 1, a: 1}
   fontColor: {r: 1, g: 1, b: 1, a: 1}
   font: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
   fontSize: 26
@@ -208298,6 +208287,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d2272cc4415e1a4aab05ad3a979f8bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  bubbleMaterial: {fileID: 2100000, guid: 9cddfa8368b850449bc63c86fa6b0220, type: 2}
   enableBigScreenAlarm: 1
   targetHour: 0
   targetMinute: 0
@@ -208311,7 +208301,7 @@ MonoBehaviour:
   alarmText: Wake up! This is your alarm!
   chatContainer: {fileID: 8941107204404167316}
   bubbleSprite: {fileID: 21300000, guid: 7f5b8d8ec16099b49a0d8a41bf746138, type: 3}
-  bubbleColor: {r: 0.07450981, g: 0.11764706, b: 0.16862746, a: 1}
+  bubbleColor: {r: 1, g: 1, b: 1, a: 1}
   fontColor: {r: 1, g: 1, b: 1, a: 1}
   font: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
   fontSize: 26
@@ -208363,6 +208353,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ddea70f56be0334290bea22dd7d5fd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  bubbleMaterial: {fileID: 2100000, guid: 9cddfa8368b850449bc63c86fa6b0220, type: 2}
   localizationTable: Languages (UI)
   enableRandomMessages: 1
   minDelay: 5
@@ -208497,7 +208488,7 @@ MonoBehaviour:
     isHusbando: 0
   chatContainer: {fileID: 1255658987}
   bubbleSprite: {fileID: 21300000, guid: 7f5b8d8ec16099b49a0d8a41bf746138, type: 3}
-  bubbleColor: {r: 0.07450981, g: 0.11764706, b: 0.16862746, a: 1}
+  bubbleColor: {r: 1, g: 1, b: 1, a: 1}
   fontColor: {r: 1, g: 1, b: 1, a: 1}
   font: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
   fontSize: 26
