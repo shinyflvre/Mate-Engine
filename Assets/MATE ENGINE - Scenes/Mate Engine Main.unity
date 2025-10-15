@@ -3900,6 +3900,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 362805384}
   m_CullTransparentMesh: 1
+--- !u!1 &364532101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 364532103}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &364532103
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 364532101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.8909, y: -0.10238, z: 2.02}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &370106113
 GameObject:
   m_ObjectHideFlags: 0
@@ -11156,9 +11187,9 @@ MonoBehaviour:
   controller: {fileID: 9100000, guid: 4b1d4cafbe160324184c8cf3caaadc28, type: 2}
   danceClip: {fileID: 7400000, guid: e5557a0e303847344b445e52d2750850, type: 2}
   song: {fileID: 8300000, guid: 90cdc8246a00e074db2b48a7e9cf4a5f, type: 3}
-  songName: This is a cool song!
-  songAuthor: Author
-  mmdAuthor: Author
+  songName: Song Tests
+  songAuthor: Shiny
+  mmdAuthor: Shiny
   placeholderClipName: CUSTOM_DANCE
 --- !u!4 &585976757
 Transform:
@@ -12886,7 +12917,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 1.1442013e-17
+  m_Intensity: 5.370772e-18
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -46855,7 +46886,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 2.2884026e-17
+  m_Intensity: 1.0741544e-17
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -60957,7 +60988,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.716302e-17
+  m_Intensity: 8.0561585e-18
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -63203,7 +63234,7 @@ GameObject:
   - component: {fileID: 1552875458}
   - component: {fileID: 1552875459}
   - component: {fileID: 1552875460}
-  - component: {fileID: 1552875461}
+  - component: {fileID: 1552875462}
   m_Layer: 0
   m_Name: CustomDances
   m_TagString: Untagged
@@ -63311,7 +63342,7 @@ MonoBehaviour:
   showFavoriteToggle: {fileID: 1391224401}
   ignoreCase: 1
   favoritesFileName: favorite_songs.json
---- !u!114 &1552875461
+--- !u!114 &1552875462
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -63320,16 +63351,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 1552875455}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 51a705f55c92e0d448957bc8e1aee301, type: 3}
+  m_Script: {fileID: 11500000, guid: d82c470f99a73b043a1906a959d9ecee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
   handler: {fileID: 1552875456}
-  contentRoot: {fileID: 762255850}
-  audioSource: {fileID: 1580072054}
-  pollInterval: 0.2
-  enforceMuteOnSecondary: 1
-  syncFileName: dance_sync.json
-  startLeadSeconds: 3
+  fileName: avatar_dance_play_bus.json
+  pollInterval: 0.035
+  leadSeconds: 1.5
 --- !u!1 &1554093025
 GameObject:
   m_ObjectHideFlags: 0
@@ -180463,7 +180491,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 5.7210065e-18
+    fadeCurrentValue: 2.685386e-18
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -180487,7 +180515,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 5.7210065e-18
+    fadeCurrentValue: 2.685386e-18
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -180511,7 +180539,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 5.7210065e-18
+    fadeCurrentValue: 2.685386e-18
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -211402,3 +211430,4 @@ SceneRoots:
   - {fileID: 1382623601}
   - {fileID: 1928981197}
   - {fileID: 1289499290}
+  - {fileID: 364532103}
