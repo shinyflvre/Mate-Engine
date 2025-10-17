@@ -13595,7 +13595,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 1.5484488e-19
+  m_Intensity: 1.2445338e-19
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -47726,7 +47726,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 3.0968975e-19
+  m_Intensity: 2.4890676e-19
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -62000,7 +62000,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 2.322673e-19
+  m_Intensity: 1.8668007e-19
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -96885,9 +96885,6 @@ MonoBehaviour:
   - {fileID: 2795816068598484827}
   - {fileID: 1526690183576683612}
   m_updateType: 0
-  updateEveryNFrames: 1
-  cullWhenNotVisible: 0
-  visibilitySources: []
 --- !u!4 &119010373717979868
 Transform:
   m_ObjectHideFlags: 0
@@ -130979,9 +130976,6 @@ MonoBehaviour:
   m_hitRadius: 0.02
   ColliderGroups: []
   m_updateType: 0
-  updateEveryNFrames: 1
-  cullWhenNotVisible: 0
-  visibilitySources: []
 --- !u!222 &3349487707889739118
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -140381,9 +140375,6 @@ MonoBehaviour:
   - {fileID: 8207374057754266442}
   - {fileID: 6444349961030822699}
   m_updateType: 0
-  updateEveryNFrames: 1
-  cullWhenNotVisible: 0
-  visibilitySources: []
 --- !u!222 &3879983894981643923
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -140745,9 +140736,6 @@ MonoBehaviour:
   - {fileID: 6926232902519202234}
   - {fileID: 6444349961030822699}
   m_updateType: 0
-  updateEveryNFrames: 1
-  cullWhenNotVisible: 0
-  visibilitySources: []
 --- !u!222 &3913638781677761479
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -164988,9 +164976,6 @@ MonoBehaviour:
   - {fileID: 1103295137862041075}
   - {fileID: 5300930068424940757}
   m_updateType: 0
-  updateEveryNFrames: 1
-  cullWhenNotVisible: 0
-  visibilitySources: []
 --- !u!1 &5783608690271897076
 GameObject:
   m_ObjectHideFlags: 0
@@ -182316,7 +182301,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 7.742244e-20
+    fadeCurrentValue: 6.222669e-20
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -182340,7 +182325,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 7.742244e-20
+    fadeCurrentValue: 6.222669e-20
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -182364,7 +182349,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 7.742244e-20
+    fadeCurrentValue: 6.222669e-20
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -189368,6 +189353,7 @@ GameObject:
   - component: {fileID: 7290369651463270812}
   - component: {fileID: 8536052333486738855}
   - component: {fileID: 8536052333486738856}
+  - component: {fileID: 8536052333486738857}
   m_Layer: 5
   m_Name: Settings
   m_TagString: Untagged
@@ -197680,6 +197666,20 @@ MonoBehaviour:
   checkmarkText: {fileID: 0}
   runKeyName: MateEngine
   commandLineArgs: 
+--- !u!114 &8536052333486738857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8199926937260908627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c33b0675915e54493473c1934d7b16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  stringTableCollections:
+  - Languages (UI)
 --- !u!1 &8536327945389812347
 GameObject:
   m_ObjectHideFlags: 0
