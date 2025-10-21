@@ -11913,7 +11913,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 585976755}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 82afb0ce5a6232e42a7a27cd89608207, type: 3}
   m_Name: 
@@ -13595,7 +13595,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 8.598516e-20
+  m_Intensity: 1.6842147e-20
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -47726,7 +47726,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.7197032e-19
+  m_Intensity: 3.3684294e-20
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -62000,7 +62000,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.2897774e-19
+  m_Intensity: 2.526322e-20
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -64429,7 +64429,6 @@ GameObject:
   - component: {fileID: 1552875458}
   - component: {fileID: 1552875459}
   - component: {fileID: 1552875460}
-  - component: {fileID: 1552875462}
   - component: {fileID: 1552875463}
   m_Layer: 0
   m_Name: CustomDances
@@ -64463,16 +64462,21 @@ MonoBehaviour:
   playingNowFallbackText: {fileID: 7162582}
   authorFallbackText: {fileID: 0}
   audioSource: {fileID: 1580072054}
+  volumeSlider: {fileID: 0}
   danceLayerName: Base Layer
   danceStateName: Custom Dance
   placeholderClipName: CUSTOM_DANCE
   customDancingParam: isCustomDancing
-  waitStateName: Wait For Dance
+  waitingParam: isWaitingForDancing
   contentObject: {fileID: 762255850}
   prefab: {fileID: 5668500061367199466, guid: 8c3a714c5bb849f4a8d7e882b5b6d7ea, type: 3}
   songPlayButton: {fileID: 0}
   streamingSubfolder: CustomDances
   modsFolderName: Mods
+  enableSync: 1
+  syncFileName: avatar_dance_play_bus.json
+  pollInterval: 0.05
+  leadSeconds: 1.5
 --- !u!4 &1552875457
 Transform:
   m_ObjectHideFlags: 0
@@ -64539,22 +64543,6 @@ MonoBehaviour:
   showFavoriteToggle: {fileID: 1391224401}
   ignoreCase: 1
   favoritesFileName: favorite_songs.json
---- !u!114 &1552875462
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1552875455}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d82c470f99a73b043a1906a959d9ecee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  handler: {fileID: 1552875456}
-  fileName: avatar_dance_play_bus.json
-  pollInterval: 0.035
-  leadSeconds: 1.5
 --- !u!114 &1552875463
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -66377,6 +66365,7 @@ MonoBehaviour:
   hideIfStateName:
   - Sitting
   - WindowSit
+  - Intro
 --- !u!114 &1690939819
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69453,26 +69442,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1928981197}
-  - component: {fileID: 1928981196}
+  - component: {fileID: 1928981198}
   m_Layer: 0
-  m_Name: VoicePacks
+  m_Name: VOICE_PACK_MOD_EXAMPLE
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
---- !u!114 &1928981196
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1928981195}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52c4190c29bc3614d827987bee775b1a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &1928981197
 Transform:
   m_ObjectHideFlags: 0
@@ -69488,6 +69465,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1928981198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1928981195}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a219f202e685254e9d281ca1bfd9510, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  dragStartClip: {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  dragStopClip: {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  petRegionOverrides:
+  - regionName: Head
+    fallbackRegionIndex: 0
+    overrideVoiceClips: 1
+    voiceMapping: 0
+    voiceClips:
+    - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+    overrideLayeredClips: 1
+    layeredMapping: 0
+    layeredClips:
+    - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  - regionName: Intimate Down
+    fallbackRegionIndex: 0
+    overrideVoiceClips: 1
+    voiceMapping: 0
+    voiceClips:
+    - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+    overrideLayeredClips: 0
+    layeredMapping: 0
+    layeredClips: []
+  bubbleEnableClip: {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  bubbleDisableClip: {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  randomStreamClip: {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  bigScreenAlarmClips:
+  - {fileID: 8300000, guid: 90cdc8246a00e074db2b48a7e9cf4a5f, type: 3}
+  bigScreenStreamClip: {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  chatBotStreamClip: {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  menuStartupClips:
+  - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  menuOpenClips:
+  - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  menuCloseClips:
+  - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  menuButtonClips:
+  - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  menuToggleClips:
+  - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  menuSliderClips:
+  - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  menuDropdownClips:
+  - {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  applyOnEnable: 1
+  revertOnDisable: 1
+  autoWatchForNewHandlers: 1
+  autoBindAnimator: 1
+  fixEmptyStateWhitelist: 1
+  watchInterval: 0.5
 --- !u!1 &1940114986
 GameObject:
   m_ObjectHideFlags: 0
@@ -182302,7 +182340,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 4.299258e-20
+    fadeCurrentValue: 8.4210735e-21
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -182326,7 +182364,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 4.299258e-20
+    fadeCurrentValue: 8.4210735e-21
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -182350,7 +182388,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 4.299258e-20
+    fadeCurrentValue: 8.4210735e-21
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -189354,7 +189392,6 @@ GameObject:
   - component: {fileID: 7290369651463270812}
   - component: {fileID: 8536052333486738855}
   - component: {fileID: 8536052333486738856}
-  - component: {fileID: 8536052333486738857}
   m_Layer: 5
   m_Name: Settings
   m_TagString: Untagged
@@ -197667,20 +197704,6 @@ MonoBehaviour:
   checkmarkText: {fileID: 0}
   runKeyName: MateEngine
   commandLineArgs: 
---- !u!114 &8536052333486738857
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8199926937260908627}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e7c33b0675915e54493473c1934d7b16, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  stringTableCollections:
-  - Languages (UI)
 --- !u!1 &8536327945389812347
 GameObject:
   m_ObjectHideFlags: 0
@@ -213239,5 +213262,5 @@ SceneRoots:
   - {fileID: 214894753}
   - {fileID: 729955293}
   - {fileID: 585976757}
-  - {fileID: 1382623601}
   - {fileID: 1928981197}
+  - {fileID: 1382623601}
