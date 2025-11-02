@@ -30731,7 +30731,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 1.244644e-28
+  m_Intensity: 1.1064975e-28
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -72092,7 +72092,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 2.489288e-28
+  m_Intensity: 2.212995e-28
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -95120,7 +95120,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.866966e-28
+  m_Intensity: 1.6597463e-28
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -201147,7 +201147,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1931729262191726083}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.14
+  m_Size: 0.13999999
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -247146,7 +247146,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 48.502785, w: 0}
+  m_margin: {x: 0, y: 0, z: 23.513748, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -249327,7 +249327,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 6.22322e-29
+    fadeCurrentValue: 5.532488e-29
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -249351,7 +249351,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 6.22322e-29
+    fadeCurrentValue: 5.532488e-29
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -249375,7 +249375,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 6.22322e-29
+    fadeCurrentValue: 5.532488e-29
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -249901,6 +249901,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AvatarWindowHandler
   minDragHoldSecondsToSit: 0.5
+  unsnapCooldownSeconds: 0.275
   probeZoneYOffsetLocal: -0.375
   probeRadiusPx: 130
   showProbeGizmo: 1
@@ -249928,8 +249929,8 @@ MonoBehaviour:
   targetZMin: 3.21
   targetZMax: 3.1
   enableSnapSmoothing: 1
-  snapSmoothingTime: 0.15
-  snapSmoothingMaxSpeed: 6000
+  snapSmoothingTime: 0.075
+  snapSmoothingMaxSpeed: 8000
   minDragPixelsToSnap: 10
   snapGuardFrames: 8
   snapLatchFrames: 18
@@ -263899,6 +263900,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   animator: {fileID: 3413798298612318513}
   draggingParam: isDragging
+  windowSitParam: isWindowSit
   useLocalRotation: 0
   globalReference: {fileID: 0}
   useWindowVelocity: 1
@@ -263926,6 +263928,8 @@ MonoBehaviour:
   allowedStates:
   - Drag
   stateLayerIndex: 0
+  neutralizeEveryUpdate: 1
+  disableWhileWindowSit: 1
 --- !u!114 &8514213917360902515
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -277522,6 +277526,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AvatarWindowHandler
   minDragHoldSecondsToSit: 0.5
+  unsnapCooldownSeconds: 0.275
   probeZoneYOffsetLocal: -0.375
   probeRadiusPx: 130
   showProbeGizmo: 1
@@ -277549,8 +277554,8 @@ MonoBehaviour:
   targetZMin: 3.21
   targetZMax: 3.1
   enableSnapSmoothing: 1
-  snapSmoothingTime: 0.15
-  snapSmoothingMaxSpeed: 6000
+  snapSmoothingTime: 0.075
+  snapSmoothingMaxSpeed: 8000
   minDragPixelsToSnap: 10
   snapGuardFrames: 8
   snapLatchFrames: 18
@@ -277993,6 +277998,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   animator: {fileID: 5823227879768727422}
   draggingParam: isDragging
+  windowSitParam: isWindowSit
   useLocalRotation: 0
   globalReference: {fileID: 0}
   useWindowVelocity: 1
@@ -278020,6 +278026,8 @@ MonoBehaviour:
   allowedStates:
   - Drag
   stateLayerIndex: 0
+  neutralizeEveryUpdate: 1
+  disableWhileWindowSit: 1
 --- !u!114 &8924917334924735517
 MonoBehaviour:
   m_ObjectHideFlags: 0
