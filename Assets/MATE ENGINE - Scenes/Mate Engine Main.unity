@@ -4617,6 +4617,41 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 208445149}
   m_CullTransparentMesh: 1
+--- !u!1 &211989032
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 211989033}
+  m_Layer: 0
+  m_Name: SteamAPI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &211989033
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 211989032}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1164786775}
+  - {fileID: 1247369942}
+  - {fileID: 1924328910}
+  - {fileID: 609663593}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &212289795
 GameObject:
   m_ObjectHideFlags: 0
@@ -23444,6 +23479,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 609504497}
   m_CullTransparentMesh: 1
+--- !u!1 &609663592
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 609663593}
+  - component: {fileID: 609663594}
+  m_Layer: 0
+  m_Name: SteamDRM
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &609663593
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609663592}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 211989033}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &609663594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609663592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1876b1d74a9834e4fa08f55c83130cdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
 --- !u!1 &610638210
 GameObject:
   m_ObjectHideFlags: 0
@@ -30835,7 +30914,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 6.248507e-29
+  m_Intensity: 5.554969e-29
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -31779,7 +31858,6 @@ Transform:
   - {fileID: 1126635228}
   - {fileID: 597666204}
   - {fileID: 324728807}
-  - {fileID: 1247369942}
   - {fileID: 1465432984}
   - {fileID: 2051773361}
   - {fileID: 1552875457}
@@ -72275,7 +72353,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 1.2497014e-28
+  m_Intensity: 1.1109938e-28
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -85026,7 +85104,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 211989033}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1164786776
 MonoBehaviour:
@@ -86776,11 +86854,11 @@ Transform:
   m_GameObject: {fileID: 1247369941}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 333.11975, y: -43.32289, z: -237.4578}
+  m_LocalPosition: {x: 696.90985, y: 200.79898, z: -380.27957}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 794148441}
+  m_Father: {fileID: 211989033}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1247369943
 MonoBehaviour:
@@ -86794,6 +86872,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f7e127e051cfaf41b942b3f2477c180, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  steamAppId: 3625270
+  ttlDays: 14
+  retrySeconds: 10
+  maxWaitSeconds: 180
   steamOnlyObjects:
   - {fileID: 1585285913}
   - {fileID: 1875027012}
@@ -95336,7 +95418,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 9.372761e-29
+  m_Intensity: 8.332453e-29
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -122652,12 +122734,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1924328907}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 211989033}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1924328911
 MonoBehaviour:
@@ -201891,6 +201973,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2863b6ef3931864c8cfc9f4929602b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AccessoiresHandler
+  steamAppId: 0
+  ttlDays: 14
+  retrySeconds: 5
+  maxWaitSeconds: 180
   animator: {fileID: 0}
   rules:
   - ruleName: Steam Halo
@@ -250042,7 +250128,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 3.1242535e-29
+    fadeCurrentValue: 2.7774844e-29
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -250066,7 +250152,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 3.1242535e-29
+    fadeCurrentValue: 2.7774844e-29
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -250090,7 +250176,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 3.1242535e-29
+    fadeCurrentValue: 2.7774844e-29
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -278213,6 +278299,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2863b6ef3931864c8cfc9f4929602b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AccessoiresHandler
+  steamAppId: 0
+  ttlDays: 14
+  retrySeconds: 5
+  maxWaitSeconds: 180
   animator: {fileID: 0}
   rules:
   - ruleName: Steam Halo
@@ -281152,8 +281242,7 @@ SceneRoots:
   - {fileID: 294741431}
   - {fileID: 794148441}
   - {fileID: 1395823394}
-  - {fileID: 1164786775}
-  - {fileID: 1924328910}
+  - {fileID: 211989033}
   - {fileID: 1763954101}
   - {fileID: 1315632295}
   - {fileID: 1007238460}
