@@ -13,9 +13,6 @@ public class AvatarHideHandler : MonoBehaviour
     public int adjacencyTolerancePx = 6;
     public int adjacencyMinVerticalOverlapPx = 32;
 
-    public int snapCalibrationFrames = 10;
-    public int maxSnapCompensationPx = 96;
-
     public bool enableSmoothing = true;
     [Range(0.01f, 0.5f)] public float smoothingTime = 0.10f;
     public float smoothingMaxSpeed = 6000f;
@@ -29,6 +26,15 @@ public class AvatarHideHandler : MonoBehaviour
 
     Transform leftHand;
     Transform rightHand;
+
+    // The model root carries the Animator and localScale (root motion is off). The anchor is a
+    // FIXED point on the avatar, expressed in this root's local space: anchorRoot.TransformPoint().
+    //  - Animation-proof: the local offset is frozen at snap, so the hand may animate without
+    //    dragging the window.
+    //  - Scale-correct: TransformPoint re-applies localScale, so the point tracks the edge as the
+    //    avatar grows/shrinks -> stays pixel-locked to the screen edge instead of drifting in/out.
+    Transform anchorRoot;
+    Vector3 localAnchorOffset;
     Camera cam;
 
     enum Side { None, Left, Right }
@@ -46,8 +52,10 @@ public class AvatarHideHandler : MonoBehaviour
 
     IntPtr snappedHmon = IntPtr.Zero;
 
-    int snapCompX;
-    int calibRemaining;
+    // Desktop-X the anchor point is pinned to for as long as we stay snapped (the screen edge).
+    // Captured once at snap time, then held pixel-exact every frame -> no drift on scale/animation.
+    int lockedAnchorDeskX;
+    bool hasLock;
 
     struct MonitorData
     {
@@ -67,13 +75,14 @@ public class AvatarHideHandler : MonoBehaviour
             leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
             rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
         }
+        anchorRoot = transform;
         cam = Camera.main;
         if (cam == null) cam = FindObjectOfType<Camera>();
         unsnapCooldownUntil = -1f;
         dragBaseW = 0;
         dragBaseH = 0;
-        snapCompX = 0;
-        calibRemaining = 0;
+        lockedAnchorDeskX = 0;
+        hasLock = false;
     }
 
     void OnDisable()
@@ -83,8 +92,7 @@ public class AvatarHideHandler : MonoBehaviour
         snappedHmon = IntPtr.Zero;
         unsnapCooldownUntil = -1f;
         SetTopMost(false);
-        snapCompX = 0;
-        calibRemaining = 0;
+        hasLock = false;
     }
 
     void Update()
@@ -121,18 +129,21 @@ public class AvatarHideHandler : MonoBehaviour
             bool allowRightEdge;
             GetAllowedEdgesForMonitor(hmonWin, out allowLeftEdge, out allowRightEdge);
 
-            int anchorLeftDesk = GetAnchorDesktopX(Side.Left);
-            int anchorRightDesk = GetAnchorDesktopX(Side.Right);
+            // Snap detection uses the clinging hand = whichever hand is nearest that edge. This is
+            // symmetric and independent of which arm the (mirrored) animation reaches with.
+            Transform clingLeft = GetClingHand(Side.Left, out int handLeftDesk);
+            Transform clingRight = GetClingHand(Side.Right, out int handRightDesk);
 
-            if (anchorLeftDesk < 0) anchorLeftDesk = wrCur.Left + Math.Max(1, (wrCur.Right - wrCur.Left) / 2);
-            if (anchorRightDesk < 0) anchorRightDesk = wrCur.Left + Math.Max(1, (wrCur.Right - wrCur.Left) / 2);
+            int center = wrCur.Left + Math.Max(1, (wrCur.Right - wrCur.Left) / 2);
+            if (clingLeft == null) handLeftDesk = center;
+            if (clingRight == null) handRightDesk = center;
 
             int thrSnap = Math.Max(1, snapThresholdPx);
             int leftEdgeX = monWin.Left + edgeInsetPx;
             int rightEdgeX = (monWin.Right - 1) - edgeInsetPx;
 
-            bool nearLeft = allowLeftEdge && Mathf.Abs(anchorLeftDesk - leftEdgeX) <= thrSnap;
-            bool nearRight = allowRightEdge && Mathf.Abs(anchorRightDesk - rightEdgeX) <= thrSnap;
+            bool nearLeft = allowLeftEdge && Mathf.Abs(handLeftDesk - leftEdgeX) <= thrSnap;
+            bool nearRight = allowRightEdge && Mathf.Abs(handRightDesk - rightEdgeX) <= thrSnap;
 
             if (snappedSide == Side.None)
             {
@@ -156,19 +167,8 @@ public class AvatarHideHandler : MonoBehaviour
             if (snappedSide != Side.None)
             {
                 if (!GetWindowRect(unityHWND, out RECT wr2)) { wasDragging = controller.isDragging; return; }
-                RECT monNow = GetSnappedMonitorRect();
 
-                int baseDesired = GetBaseDesiredEdgeX(monNow, snappedSide);
-                ApplySnapCalibration(baseDesired);
-
-                int desiredAnchorDesk = baseDesired + snapCompX;
-
-                int anchorDesk = GetAnchorDesktopX(snappedSide);
-                if (anchorDesk < 0) anchorDesk = wr2.Left + Math.Max(1, (wr2.Right - wr2.Left) / 2);
-                int w = Math.Max(1, wr2.Right - wr2.Left);
-                int anchorWinX = Mathf.Clamp(anchorDesk - wr2.Left, 0, w);
-
-                int tx = desiredAnchorDesk - anchorWinX;
+                int tx = ComputeHoldLeft(wr2.Left);
                 int ty = cp.y - cursorOffsetY;
 
                 MoveSmooth(wr2.Left, wr2.Top, tx, ty);
@@ -181,19 +181,8 @@ public class AvatarHideHandler : MonoBehaviour
             if (snappedSide != Side.None)
             {
                 if (!GetWindowRect(unityHWND, out RECT wr)) return;
-                RECT mon = GetSnappedMonitorRect();
 
-                int baseDesired = GetBaseDesiredEdgeX(mon, snappedSide);
-                ApplySnapCalibration(baseDesired);
-
-                int desiredAnchorDesk = baseDesired + snapCompX;
-
-                int anchorDesk = GetAnchorDesktopX(snappedSide);
-                if (anchorDesk < 0) anchorDesk = wr.Left + Math.Max(1, (wr.Right - wr.Left) / 2);
-                int w = Math.Max(1, wr.Right - wr.Left);
-                int anchorWinX = Mathf.Clamp(anchorDesk - wr.Left, 0, w);
-
-                int tx = desiredAnchorDesk - anchorWinX;
+                int tx = ComputeHoldLeft(wr.Left);
                 int ty = wr.Top;
 
                 MoveSmooth(wr.Left, wr.Top, tx, ty);
@@ -214,21 +203,14 @@ public class AvatarHideHandler : MonoBehaviour
         return 0;
     }
 
-    void ApplySnapCalibration(int baseDesired)
+    // New window-left so the anchor point lands exactly on the locked desktop-X. The anchor's
+    // position within the window is independent of where the window is, so a single error-
+    // correcting shift pins it pixel-exact and keeps it there while the avatar animates or scales.
+    int ComputeHoldLeft(int currentLeft)
     {
-        if (calibRemaining <= 0) return;
-
-        int current = GetAnchorDesktopX(snappedSide);
-        if (current >= 0)
-        {
-            int err = baseDesired - current;
-            if (err != 0)
-            {
-                snapCompX = Mathf.Clamp(snapCompX + err, -Mathf.Abs(maxSnapCompensationPx), Mathf.Abs(maxSnapCompensationPx));
-            }
-        }
-
-        calibRemaining--;
+        if (!hasLock) return currentLeft;
+        if (!TryGetAnchorDesktopX(out int anchorDesk)) return currentLeft;
+        return currentLeft + (lockedAnchorDeskX - anchorDesk);
     }
 
     void GetAllowedEdgesForMonitor(IntPtr hmon, out bool allowLeft, out bool allowRight)
@@ -307,20 +289,61 @@ public class AvatarHideHandler : MonoBehaviour
         return list;
     }
 
-    int GetAnchorDesktopX(Side side)
+    // The hand that clings to this edge: whichever hand currently sits nearest the edge.
+    // Returns its transform and desktop-X, or null if neither hand is usable this frame.
+    Transform GetClingHand(Side side, out int handDeskX)
     {
-        Transform t = side == Side.Left ? leftHand : rightHand;
-        if (t == null || cam == null) return -1;
-        if (!GetUnityClientRect(out RECT uCli)) return -1;
+        handDeskX = 0;
+        bool okL = TryGetWorldDesktopX(leftHand, out int lx);
+        bool okR = TryGetWorldDesktopX(rightHand, out int rx);
 
-        Vector3 sp = cam.WorldToScreenPoint(t.position);
-        if (sp.z < 0.01f) return -1;
+        if (!okL && !okR) return null;
+        if (okL && !okR) { handDeskX = lx; return leftHand; }
+        if (okR && !okL) { handDeskX = rx; return rightHand; }
+
+        // Both valid: the clinging hand is the one closer to that edge.
+        if (side == Side.Left)
+        {
+            if (lx <= rx) { handDeskX = lx; return leftHand; }
+            handDeskX = rx; return rightHand;
+        }
+        else
+        {
+            if (rx >= lx) { handDeskX = rx; return rightHand; }
+            handDeskX = lx; return leftHand;
+        }
+    }
+
+    // Desktop-X of the frozen anchor point: a fixed local spot on the avatar, re-projected each
+    // frame. TransformPoint re-applies the root's current localScale, so it tracks the edge on zoom.
+    bool TryGetAnchorDesktopX(out int x)
+    {
+        x = 0;
+        if (anchorRoot == null) return false;
+        return TryGetWorldDesktopX(anchorRoot.TransformPoint(localAnchorOffset), out x);
+    }
+
+    bool TryGetWorldDesktopX(Transform t, out int x)
+    {
+        x = 0;
+        if (t == null) return false;
+        return TryGetWorldDesktopX(t.position, out x);
+    }
+
+    bool TryGetWorldDesktopX(Vector3 world, out int x)
+    {
+        x = 0;
+        if (cam == null) return false;
+        if (!GetUnityClientRect(out RECT uCli)) return false;
+
+        Vector3 sp = cam.WorldToScreenPoint(world);
+        if (sp.z < 0.01f) return false;
 
         float clientW = Mathf.Max(1f, uCli.Right - uCli.Left);
         float pxW = Mathf.Max(1, cam.pixelWidth);
         float sx = Mathf.Clamp(sp.x, 0, cam.pixelWidth) * (clientW / pxW);
-        int desktopX = uCli.Left + Mathf.RoundToInt(sx);
-        return desktopX;
+        x = uCli.Left + Mathf.RoundToInt(sx);
+        return true;
     }
 
     void SnapTo(Side side, POINT cp, IntPtr hmon, RECT mon)
@@ -337,20 +360,34 @@ public class AvatarHideHandler : MonoBehaviour
         snappedSide = side;
         snappedHmon = hmon;
 
-        snapCompX = 0;
-        calibRemaining = Mathf.Clamp(snapCalibrationFrames, 0, 60);
-
         SetHide(side == Side.Left, side == Side.Right);
 
-        int anchorDesk = GetAnchorDesktopX(side);
-        if (anchorDesk < 0) anchorDesk = wr.Left + Math.Max(1, (wr.Right - wr.Left) / 2);
-        int anchorWinX = Mathf.Clamp(anchorDesk - wr.Left, 0, w);
-
         int baseDesired = GetBaseDesiredEdgeX(mon, side);
-        int tx = baseDesired - anchorWinX;
-        int ty = cp.y - cursorOffsetY;
 
+        // 1) Freeze the clinging hand's current spot as a local offset on the avatar. From now on
+        //    the anchor is this fixed body point (re-projected each frame), NOT the live hand -> the
+        //    hand may animate without moving the window, and it scales with the avatar at the edge.
+        Transform hand = GetClingHand(side, out int handDesk);
+        int handWinX;
+        if (hand != null && anchorRoot != null)
+        {
+            localAnchorOffset = anchorRoot.InverseTransformPoint(hand.position);
+            handWinX = Mathf.Clamp(handDesk - wr.Left, 0, w);
+        }
+        else
+        {
+            localAnchorOffset = Vector3.zero; // fall back to the root itself
+            handWinX = Math.Max(1, w / 2);
+        }
+
+        // 2) Align that anchor point to the monitor edge (the visual snap the user dragged to).
+        int tx = baseDesired - handWinX;
+        int ty = cp.y - cursorOffsetY;
         MoveOnly(tx, ty);
+
+        // 3) Lock the anchor's resulting desktop-X (the edge) and hold it pixel-exact afterwards.
+        lockedAnchorDeskX = TryGetAnchorDesktopX(out int anchorDesk) ? anchorDesk : baseDesired;
+        hasLock = true;
 
         smoothingActive = enableSmoothing;
         velX = 0f;
@@ -370,8 +407,7 @@ public class AvatarHideHandler : MonoBehaviour
         velY = 0f;
         SetTopMost(false);
 
-        snapCompX = 0;
-        calibRemaining = 0;
+        hasLock = false;
 
         if (controller != null && controller.isDragging)
             unsnapCooldownUntil = Time.unscaledTime + Mathf.Max(0f, unsnapCooldownSeconds);
