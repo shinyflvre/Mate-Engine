@@ -9,6 +9,7 @@ using System.Threading;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace CustomDancePlayer
 {
@@ -20,6 +21,8 @@ namespace CustomDancePlayer
         public Button prevButton;
         public Button nextButton;
         public Slider progressSlider;
+        public Button speedButton;
+        public TMP_Text speedText;
         public TMP_Text playingNowText;
         public TMP_Text playTimeText;
         public TMP_Text maxPlayTimeText;
@@ -56,6 +59,7 @@ namespace CustomDancePlayer
         public float pollInterval = 0.05f;
         public double leadSeconds = 1.5;
 
+        [Serializable]
         class BusCmd
         {
             public int v;
@@ -65,6 +69,8 @@ namespace CustomDancePlayer
             public int index;
             public double atUtc;
             public double writeUtc;
+            public int speedIndex;
+            public float seconds;
         }
 
         AnimationClip placeholderClipCached;
@@ -86,7 +92,18 @@ namespace CustomDancePlayer
         const string unknownAuthorLabel = "Author: Unknown";
 
         float currentTotalSeconds = 0f;
-        float playStartTime = 0f;
+        static readonly float[] Speeds = { 1f, 1.25f, 1.5f, 2f };
+        static readonly int DanceTime = Animator.StringToHash("customDanceTime");
+        int speedIndex;
+        float Speed => Speeds[speedIndex];
+        bool hasDanceTime;
+        double clockStart;
+        float clockOffset;
+        bool scrubbing;
+        float? seekPreview;
+        bool audioStarted;
+        bool CanSeek => isPlaying && currentTotalSeconds > 0f && !holdDuringTransition && !guardActive;
+        bool HasAudio => audioSource != null && audioSource.clip != null;
         bool isPlaying = false;
         List<int> filteredQueue = null;
         bool holdDuringTransition;
@@ -189,8 +206,10 @@ namespace CustomDancePlayer
 
         void OnEnable()
         {
+            if (isPlaying && HasAudio) audioSource.pitch = Speed;
             if (enableSync)
             {
+                if (leaderMutex == null) TryAcquireLeader();
                 StartCoroutine(Poll());
                 StartCoroutine(LeaderAutoNextWatcher());
             }
@@ -219,6 +238,10 @@ namespace CustomDancePlayer
         {
             if (scheduledCo != null) { StopCoroutine(scheduledCo); scheduledCo = null; }
             StopAllCoroutines();
+            if (scrubbing && HasAudio && !holdDuringTransition) audioSource.UnPause();
+            scrubbing = false;
+            seekPreview = null;
+            if (isPlaying && audioSource != null) audioSource.pitch = 1f;
             ReleaseLeader();
             UnfreezeAnimator();
             guardActive = false;
@@ -232,34 +255,36 @@ namespace CustomDancePlayer
             bool dancingOn = animator != null && HasBool(customDancingParam) && animator.GetBool(customDancingParam);
             if (isPlaying && !dancingOn && !holdDuringTransition) StopAndUnload();
 
-
-            float total = currentTotalSeconds;
-            float elapsed = 0f;
-
-            if (isPlaying)
+            if (progressSlider != null)
             {
-                if (audioSource != null && audioSource.clip != null)
-                {
-                    total = audioSource.clip.length;
-                    elapsed = audioSource.time;
-                    currentTotalSeconds = total;
-                }
-                else elapsed = Mathf.Clamp(Time.time - playStartTime, 0f, total);
+                progressSlider.interactable = CanSeek;
+                if (scrubbing && !progressSlider.isActiveAndEnabled) scrubbing = false;
+            }
+            if (!CanSeek)
+            {
+                scrubbing = false;
+                seekPreview = null;
+            }
+            else if (!scrubbing && seekPreview.HasValue)
+            {
+                // Commit once on release, including a simple click or keyboard step.
+                float seconds = seekPreview.Value;
+                seekPreview = null;
+                SeekTo(seconds);
+                BroadcastPosition(seconds);
             }
 
-            if (progressSlider != null && total > 0f) progressSlider.value = Mathf.Clamp01(elapsed / total);
-            else if (progressSlider != null) progressSlider.value = 0f;
-
+            float elapsed = GetPlaybackTime();
+            float total = isPlaying ? currentTotalSeconds : 0f;
+            if (progressSlider != null)
+                progressSlider.SetValueWithoutNotify(total > 0f ? elapsed / total : 0f);
             UpdateTimeLabels(elapsed, total);
 
-            if (!(enableSync && isLeader))
+            if (CanSeek)
             {
-                if (isPlaying && total > 0f)
-                {
-                    bool audioEnded = audioSource != null && audioSource.clip != null && !audioSource.loop && audioSource.time >= audioSource.clip.length - 0.05f;
-                    bool timeReached = elapsed >= total - 0.05f;
-                    if (audioEnded || timeReached) TryAutoNext();
-                }
+                if (HasAudio && audioSource.isPlaying) audioStarted = true;
+                SampleDance(elapsed);
+                if (!(enableSync && isLeader) && AtEnd(elapsed, 0.05f)) TryAutoNext();
             }
 
             if (guardActive)
@@ -276,6 +301,104 @@ namespace CustomDancePlayer
             if (prevButton != null) prevButton.onClick.AddListener(OnPrevClicked);
             if (nextButton != null) nextButton.onClick.AddListener(OnNextClicked);
             if (songPlayButton != null) songPlayButton.onClick.AddListener(OnPlayClicked);
+            if (speedButton != null) speedButton.onClick.AddListener(CycleSpeed);
+            SetSpeed(0);
+            if (progressSlider != null)
+            {
+                progressSlider.interactable = false;
+                progressSlider.onValueChanged.AddListener(PreviewSeek);
+                var events = progressSlider.gameObject.AddComponent<EventTrigger>();
+                var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+                down.callback.AddListener(e =>
+                {
+                    if (!CanSeek || ((PointerEventData)e).button != PointerEventData.InputButton.Left) return;
+                    scrubbing = true;
+                    PauseAudio();
+                    PreviewSeek(progressSlider.normalizedValue);
+                });
+                var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+                up.callback.AddListener(e =>
+                {
+                    if (((PointerEventData)e).button == PointerEventData.InputButton.Left) scrubbing = false;
+                });
+                events.triggers.Add(down);
+                events.triggers.Add(up);
+            }
+        }
+
+        void PreviewSeek(float value)
+        {
+            if (!CanSeek) return;
+            float seconds = Mathf.Clamp01(value) * currentTotalSeconds;
+            seekPreview = seconds;
+            SampleDance(seconds);
+            UpdateTimeLabels(seconds, currentTotalSeconds);
+        }
+
+        void SeekTo(float seconds)
+        {
+            seconds = Mathf.Clamp(seconds, 0f, currentTotalSeconds);
+            clockOffset = seconds;
+            clockStart = Time.unscaledTimeAsDouble;
+            if (HasAudio)
+            {
+                var clip = audioSource.clip;
+                int sample = Mathf.RoundToInt(seconds * clip.frequency);
+                audioSource.timeSamples = Mathf.Clamp(sample, 0, clip.samples - 1);
+                audioSource.UnPause();
+            }
+            SampleDance(seconds);
+        }
+
+        // Motion time drives only Custom Dance. The face converter reads the same
+        // clock, and unrelated layers and idle states keep their normal speed.
+        void SampleDance(float seconds)
+        {
+            var clip = GetCurrentClip();
+            if (!animator || !clip || clip.length <= 0f) return;
+            float normalized = Mathf.Clamp01(seconds / clip.length);
+            if (hasDanceTime) animator.SetFloat(DanceTime, normalized);
+            else if (layerIndex >= 0 && IsOnDanceState() && !animator.IsInTransition(layerIndex))
+                animator.Play(0, layerIndex, normalized);
+        }
+
+        void CycleSpeed()
+        {
+            SetSpeed((speedIndex + 1) % Speeds.Length);
+            if (CanSeek && !seekPreview.HasValue) BroadcastPosition(GetPlaybackTime());
+        }
+
+        void SetSpeed(int index)
+        {
+            // Rebase the silent-clip clock at the old rate before changing it.
+            clockOffset = GetPlaybackTime();
+            clockStart = Time.unscaledTimeAsDouble;
+            speedIndex = Mathf.Clamp(index, 0, Speeds.Length - 1);
+            if (speedText != null)
+                speedText.text = Speed.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "X";
+            if (isPlaying && HasAudio) audioSource.pitch = Speed;
+        }
+
+        bool AtEnd(float seconds, float tolerance)
+        {
+            return CanSeek && !seekPreview.HasValue && !scrubbing &&
+                   (seconds >= currentTotalSeconds - tolerance ||
+                    (HasAudio && audioStarted && !audioSource.isPlaying && !AudioListener.pause));
+        }
+
+        void ResetPlayback()
+        {
+            isPlaying = false;
+            audioStarted = false;
+            scrubbing = false;
+            seekPreview = null;
+            currentTotalSeconds = 0f;
+            if (audioSource != null) audioSource.pitch = 1f;
+            if (progressSlider != null)
+            {
+                progressSlider.SetValueWithoutNotify(0f);
+                progressSlider.interactable = false;
+            }
         }
 
         void OnPlayClicked()
@@ -418,13 +541,16 @@ namespace CustomDancePlayer
                 defaultController = animator != null ? animator.runtimeAnimatorController : null;
                 layerIndex = animator != null ? animator.GetLayerIndex(danceLayerName) : -1;
                 stateHash = Animator.StringToHash(danceStateName);
+                hasDanceTime = false;
                 overrideController = null;
+                placeholderClipCached = null;
             }
         }
 
         void RefreshAnimatorIfChanged()
         {
-            if (animator == null || lastAnimator == null || animator != lastAnimator || animator.runtimeAnimatorController != defaultController)
+            RuntimeAnimatorController expected = overrideController != null ? overrideController : defaultController;
+            if (animator == null || !animator.isActiveAndEnabled || animator != lastAnimator || animator.runtimeAnimatorController != expected)
             {
                 FindAvatarSmart();
             }
@@ -697,6 +823,8 @@ namespace CustomDancePlayer
             {
                 overrideController = new AnimatorOverrideController(defaultController);
                 animator.runtimeAnimatorController = overrideController;
+                hasDanceTime = animator.parameters.Any(p =>
+                    p.type == AnimatorControllerParameterType.Float && p.nameHash == DanceTime);
             }
 
             if (placeholderClipCached == null && defaultController != null)
@@ -770,16 +898,23 @@ namespace CustomDancePlayer
             {
                 audioSource.Stop();
                 audioSource.clip = e.audio;
-                audioSource.time = 0f;
+                audioSource.pitch = Speed;
+                if (e.audio != null) audioSource.timeSamples = 0;
                 audioSource.loop = false;
             }
 
             currentTotalSeconds = e.audio != null ? e.audio.length : (e.clip != null ? e.clip.length : 0f);
-            playStartTime = Time.time;
+            clockStart = Time.unscaledTimeAsDouble;
+            clockOffset = 0f;
+            seekPreview = null;
+            scrubbing = false;
+            audioStarted = false;
+            autoNextScheduled = false;
             isPlaying = true;
 
             currentIndex = index;
             loadedEntry = e;
+            SampleDance(0f);
             UpdatePlayingNowLabel(e.id);
             UpdateAuthorLabel(e.author);
             UpdateTimeLabels(0f, currentTotalSeconds);
@@ -813,7 +948,7 @@ namespace CustomDancePlayer
                 SetWaiting(false);
             }
 
-            isPlaying = false;
+            ResetPlayback();
             UpdatePlayingNowLabel(null);
             UpdateAuthorLabel(null);
             UpdateTimeLabels(0f, 0f);
@@ -824,7 +959,7 @@ namespace CustomDancePlayer
         {
             if (!EnsureAnimatorReady())
             {
-                isPlaying = false;
+                ResetPlayback();
                 UpdatePlayingNowLabel(null);
                 UpdateAuthorLabel(null);
                 UpdateTimeLabels(0f, 0f);
@@ -864,7 +999,7 @@ namespace CustomDancePlayer
                 StartCoroutine(UnloadUnusedAssetsRoutine());
             }
 
-            isPlaying = false;
+            ResetPlayback();
             UpdatePlayingNowLabel(null);
             UpdateAuthorLabel(null);
             UpdateTimeLabels(0f, 0f);
@@ -951,17 +1086,22 @@ namespace CustomDancePlayer
         IEnumerator AutoNextCo()
         {
             yield return null;
-            int target = NextIndexForAuto();
-            if (target >= 0) PlayIndex(target);
+            if (AtEnd(GetPlaybackTime(), 0.05f))
+            {
+                int target = NextIndexForAuto();
+                if (target >= 0) PlayIndex(target);
+            }
             autoNextScheduled = false;
         }
         public bool IsPlaying => isPlaying;
         public AnimationClip GetCurrentClip() => loadedEntry != null ? loadedEntry.clip : null;
         public float GetPlaybackTime()
         {
-            if (audioSource != null && audioSource.clip != null) return audioSource.time;
-            if (isPlaying) return Mathf.Clamp(Time.time - playStartTime, 0f, currentTotalSeconds);
-            return 0f;
+            if (!isPlaying) return 0f;
+            if (seekPreview.HasValue) return seekPreview.Value;
+            if (HasAudio) return audioSource.timeSamples / (float)audioSource.clip.frequency;
+            double elapsed = (Time.unscaledTimeAsDouble - clockStart) * Speed;
+            return Mathf.Clamp(clockOffset + (float)elapsed, 0f, currentTotalSeconds);
         }
         public float GetPlaybackLength() => currentTotalSeconds;
 
@@ -1022,6 +1162,20 @@ namespace CustomDancePlayer
                     if (d != null && d.v > lastSeenV)
                     {
                         lastSeenV = d.v;
+                        if (d.cmd == "Position")
+                        {
+                            // A seek must never cancel an already scheduled song change.
+                            bool sameSong = loadedEntry != null && (string.IsNullOrEmpty(d.sid)
+                                ? loadedEntry.id == d.title : loadedEntry.stableId == d.sid);
+                            if (sameSong && CanSeek && !scrubbing)
+                            {
+                                SetSpeed(d.speedIndex);
+                                SeekTo(d.seconds + (float)Math.Max(0, UtcNow() - d.atUtc) * Speed);
+                            }
+                            yield return wait;
+                            continue;
+                        }
+                        if (d.cmd != "StopPlay") SetSpeed(d.speedIndex);
                         if (scheduledCo != null) { StopCoroutine(scheduledCo); scheduledCo = null; }
 
                         if (d.cmd == "PlayCurrentOrFirst")
@@ -1073,10 +1227,10 @@ namespace CustomDancePlayer
             {
                 if (enableSync && isLeader)
                 {
-                    if (audioSource != null && audioSource.clip != null && audioSource.time > 0f)
+                    if (CanSeek)
                     {
-                        float remain = audioSource.clip.length - audioSource.time;
-                        if (remain <= 0.18f && !autoNextScheduled)
+                        float elapsed = GetPlaybackTime();
+                        if (AtEnd(elapsed, 0.18f) && !autoNextScheduled)
                         {
                             autoNextScheduled = true;
                             double at = UtcNow() + leadSeconds;
@@ -1088,7 +1242,7 @@ namespace CustomDancePlayer
                             ScheduleLocal(() => TryPlayByStableIdOrFallback(e != null ? e.stableId : null, target, e != null ? e.id : null), at);
                             Broadcast("PlayByStableId", e != null ? e.stableId : null, target, e != null ? e.id : null, at);
                         }
-                        else if (remain > 0.5f)
+                        else if (currentTotalSeconds - elapsed > 0.5f)
                         {
                             autoNextScheduled = false;
                         }
@@ -1179,11 +1333,17 @@ namespace CustomDancePlayer
             TryPlayCurrentOrFirst();
         }
 
-        void Broadcast(string cmd, string sid, int index, string title, double atUtc)
+        void BroadcastPosition(float seconds)
+        {
+            if (enableSync && isLeader && loadedEntry != null)
+                Broadcast("Position", loadedEntry.stableId, currentIndex, loadedEntry.id, UtcNow(), seconds);
+        }
+
+        void Broadcast(string cmd, string sid, int index, string title, double atUtc, float seconds = 0f)
         {
             var d0 = Read();
             int v = d0 != null ? d0.v + 1 : 0;
-            var d = new BusCmd { v = v, cmd = cmd, sid = sid, index = index, title = title, atUtc = atUtc, writeUtc = UtcNow() };
+            var d = new BusCmd { v = v, cmd = cmd, sid = sid, index = index, title = title, atUtc = atUtc, writeUtc = UtcNow(), speedIndex = speedIndex, seconds = seconds };
             SafeWrite(d);
         }
 
