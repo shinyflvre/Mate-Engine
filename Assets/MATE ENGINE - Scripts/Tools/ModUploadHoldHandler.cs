@@ -200,7 +200,7 @@ public class ModUploadHoldHandler : MonoBehaviour, IPointerDownHandler, IPointer
         string thumbs = Path.Combine(Application.persistentDataPath, "Thumbnails");
         Directory.CreateDirectory(thumbs);
 
-        string baseName = Path.GetFileNameWithoutExtension(modBtn.filePath);
+        string baseName = ThumbnailName();
         string dest = Path.Combine(thumbs, baseName + "_thumb.png");
         try
         {
@@ -239,10 +239,17 @@ public class ModUploadHoldHandler : MonoBehaviour, IPointerDownHandler, IPointer
         if (File.Exists(def)) modBtn.thumbnailPath = def;
     }
 
+    string ThumbnailName()
+    {
+        if (string.IsNullOrEmpty(modBtn?.filePath)) return "";
+        if (MateEngine.Mmd.MmdWorkshop.IsVmd(modBtn.filePath) && !string.IsNullOrEmpty(modBtn.displayName))
+            return Path.GetFileName(modBtn.displayName);
+        return Path.GetFileNameWithoutExtension(modBtn.filePath);
+    }
+
     string GetDefaultThumbPath()
     {
-        string name = string.IsNullOrEmpty(modBtn?.filePath) ? "" : Path.GetFileNameWithoutExtension(modBtn.filePath);
-        return Path.Combine(Application.persistentDataPath, "Thumbnails", name + "_thumb.png");
+        return Path.Combine(Application.persistentDataPath, "Thumbnails", ThumbnailName() + "_thumb.png");
     }
 
     void SetInteractable(bool v)
@@ -261,6 +268,8 @@ public class ModUploadHoldHandler : MonoBehaviour, IPointerDownHandler, IPointer
 
     ulong ResolveWorkshopIdForPath(string localPath)
     {
+        if (MateEngine.Mmd.MmdWorkshop.IsVmd(localPath))
+            return MateEngine.Mmd.MmdWorkshop.DanceId(localPath, Path.Combine(Application.persistentDataPath, "Mods"));
         try
         {
             if (!SteamManager.Initialized) return 0UL;

@@ -10,6 +10,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using MateEngine.Mmd;
+using UnityEngine.Networking;
+using System.Threading.Tasks;
 
 namespace CustomDancePlayer
 {
@@ -74,6 +77,10 @@ namespace CustomDancePlayer
         }
 
         AnimationClip placeholderClipCached;
+        AnimationClip vmdPlaceholder;
+        VmdPlayback vmdPlayback;
+        PmxPhysics secondaryMotion;
+        UnityWebRequest pendingAudio;
         Coroutine playRoutine;
         bool autoNextScheduled;
 
@@ -110,11 +117,6 @@ namespace CustomDancePlayer
         bool pendingStop;
 
 
-        readonly HashSet<string> mmdBlendShapeNames = new HashSet<string>(new[]{
-            "まばたき","ウィンク","ウィンク２","ウィンク右","笑い","なごみ","びっくり","ジト目","瞳小","キリッ","星目","はぁと","はちゅ目","はっ","ハイライト消し","怒るいい子！",
-            "あ","い","う","え","お","えーん","ん","▲","口","ω口","はんっ！","にっこり","にやり","にやり２","べろっ","てへぺろ","口角上げ","口角下げ","口横広げ","真面目","上下","困る","怒り","照れ","涙","すぼめ"
-        }, StringComparer.Ordinal);
-
         class DanceEntry
         {
             public string id;
@@ -122,6 +124,8 @@ namespace CustomDancePlayer
             public string bundlePath;
             public AnimationClip clip;
             public AudioClip audio;
+            public VmdSong vmd;
+            public VmdMotion motion;
             public AssetBundle bundle;
             public bool fromME;
             public string extractedDir;
@@ -238,6 +242,8 @@ namespace CustomDancePlayer
         {
             if (scheduledCo != null) { StopCoroutine(scheduledCo); scheduledCo = null; }
             StopAllCoroutines();
+            CancelPendingAudio();
+            if (pendingStop) StopAndUnload();
             if (scrubbing && HasAudio && !holdDuringTransition) audioSource.UnPause();
             scrubbing = false;
             seekPreview = null;
@@ -348,6 +354,7 @@ namespace CustomDancePlayer
                 audioSource.UnPause();
             }
             SampleDance(seconds);
+            if (secondaryMotion) secondaryMotion.ResetPose();
         }
 
         // Motion time drives only Custom Dance. The face converter reads the same
@@ -383,12 +390,17 @@ namespace CustomDancePlayer
         {
             return CanSeek && !seekPreview.HasValue && !scrubbing &&
                    (seconds >= currentTotalSeconds - tolerance ||
-                    (HasAudio && audioStarted && !audioSource.isPlaying && !AudioListener.pause));
+                    (HasAudio && audioStarted && !audioSource.isPlaying && !AudioListener.pause && audioSource.timeSamples == 0));
         }
 
         void ResetPlayback()
         {
+            ReleaseDanceFace();
+            if (secondaryMotion) secondaryMotion.ResetPose();
             isPlaying = false;
+            pendingStop = false;
+            holdDuringTransition = false;
+            playRoutine = null;
             audioStarted = false;
             scrubbing = false;
             seekPreview = null;
@@ -522,6 +534,7 @@ namespace CustomDancePlayer
             if (loader != null)
             {
                 var current = loader.GetCurrentModel();
+                if (!current) current = loader.mainModel;
                 if (current != null) found = current.GetComponentsInChildren<Animator>(true).FirstOrDefault(a => a && a.gameObject.activeInHierarchy);
             }
             if (found == null)
@@ -534,9 +547,23 @@ namespace CustomDancePlayer
                 var all = GameObject.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                 found = all.FirstOrDefault(a => a && a.isActiveAndEnabled);
             }
+            BindAnimator(found);
+        }
+
+        void BindAnimator(Animator found)
+        {
             if (found != animator)
             {
+                if (animator && overrideController && animator.runtimeAnimatorController == overrideController)
+                {
+                    SetDancing(false);
+                    SetWaiting(false);
+                    animator.runtimeAnimatorController = defaultController;
+                }
+                ReleaseDanceFace();
+                if (overrideController) Destroy(overrideController);
                 animator = found;
+                secondaryMotion = animator ? animator.GetComponent<PmxPhysics>() : null;
                 lastAnimator = animator;
                 defaultController = animator != null ? animator.runtimeAnimatorController : null;
                 layerIndex = animator != null ? animator.GetLayerIndex(danceLayerName) : -1;
@@ -545,6 +572,23 @@ namespace CustomDancePlayer
                 overrideController = null;
                 placeholderClipCached = null;
             }
+        }
+
+        // The loader may switch avatars mid-song. Rebind the existing clock and
+        // motion without reloading the bundle or starting the music over.
+        public void AvatarChanged(GameObject model)
+        {
+            if (!model) return;
+            var target = model.GetComponentInChildren<Animator>();
+            if (!target || target == animator) return;
+            UnfreezeAnimator();
+            BindAnimator(target);
+            if (!isPlaying || loadedEntry == null || holdDuringTransition) return;
+            if (!EnsureAnimatorReady() || !ApplyMotion(loadedEntry)) { StopAndUnload(); return; }
+            SetWaiting(false);
+            SetDancing(true);
+            if (layerIndex >= 0) animator.Play(danceStateName, layerIndex, 0f);
+            SampleDance(GetPlaybackTime());
         }
 
         void RefreshAnimatorIfChanged()
@@ -558,10 +602,8 @@ namespace CustomDancePlayer
 
         void LoadAllSources()
         {
-            UnloadEntry(loadedEntry);
-            loadedEntry = null;
-
-            foreach (var e in entries) { try { e.bundle?.Unload(true); } catch { } e.bundle = null; e.clip = null; e.audio = null; }
+            foreach (var e in entries)
+                if (e != loadedEntry) UnloadEntry(e);
             entries.Clear();
             byId.Clear();
 
@@ -586,6 +628,22 @@ namespace CustomDancePlayer
                     TryAddME(f);
             }
 
+            foreach (var song in VmdSong.Discover(files))
+            {
+                ulong workshopId = MmdWorkshop.DanceId(song.MotionPath, modsDir);
+                if (!IsModEnabled(MmdWorkshop.DanceKey(workshopId, song.Title))) continue;
+                string id = song.Title;
+                if (byId.ContainsKey(id)) id += workshopId != 0 ? " (" + workshopId + ")" :
+                    " (" + Path.GetFileName(Path.GetDirectoryName(song.MotionPath)) + ")";
+                string label = id;
+                for (int n = 2; byId.ContainsKey(id); ++n) id = label + " " + n;
+                // Different songs may share exactly the same motion and use
+                // different soundtracks. The list key is unique across folders.
+                var e = new DanceEntry { id = id, path = song.MotionPath, vmd = song,
+                    stableId = MmdWorkshop.DanceKey(workshopId, "vmd:" + id), author = "MMD · VMD" };
+                entries.Add(e);
+                byId[id] = e;
+            }
             entries.Sort((a, b) => string.Compare(a.id, b.id, StringComparison.OrdinalIgnoreCase));
         }
 
@@ -821,6 +879,9 @@ namespace CustomDancePlayer
 
             if (overrideController == null && defaultController != null)
             {
+                // Unity snapshots the current renderer values when it binds a
+                // controller. A live blink must not become the new default.
+                ResetMMDBlendShapes();
                 overrideController = new AnimatorOverrideController(defaultController);
                 animator.runtimeAnimatorController = overrideController;
                 hasDanceTime = animator.parameters.Any(p =>
@@ -840,9 +901,71 @@ namespace CustomDancePlayer
         AnimationClip FindPlaceholderClip(RuntimeAnimatorController ctrl, string name)
         {
             if (ctrl == null) return null;
-            var aocProbe = new AnimatorOverrideController(ctrl);
-            var clips = aocProbe.animationClips;
+            var clips = ctrl.animationClips;
             return clips.FirstOrDefault(c => c != null && c.name == name);
+        }
+
+        void CancelPendingAudio()
+        {
+            if (pendingAudio == null) return;
+            pendingAudio.Dispose();
+            pendingAudio = null;
+        }
+
+        IEnumerator LoadVmd(DanceEntry e)
+        {
+            if (e.motion != null) yield break;
+            var task = Task.Run(e.vmd.Read);
+            while (!task.IsCompleted) yield return null;
+            if (task.IsFaulted || task.IsCanceled)
+            {
+                Debug.LogWarning("[VMD] " + e.id + ": " + task.Exception?.GetBaseException().Message);
+                yield break;
+            }
+
+            // A missing/invalid soundtrack should not prevent motion-only playback.
+            if (e.vmd.AudioPath != null)
+            {
+                try
+                {
+                    pendingAudio = e.vmd.OpenAudio();
+                    pendingAudio.SendWebRequest();
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[VMD] " + ex.Message);
+                    CancelPendingAudio();
+                }
+                while (pendingAudio != null && !pendingAudio.isDone) yield return null;
+                if (pendingAudio != null)
+                {
+                    if (pendingAudio.result == UnityWebRequest.Result.Success)
+                        e.audio = DownloadHandlerAudioClip.GetContent(pendingAudio);
+                    else Debug.LogWarning("[VMD] " + pendingAudio.error);
+                    CancelPendingAudio();
+                }
+            }
+            e.motion = task.Result;
+        }
+
+        bool ApplyMotion(DanceEntry e)
+        {
+            if (!overrideController || !placeholderClipCached) return false;
+            if (vmdPlayback) vmdPlayback.Clear();
+            ResetMMDBlendShapes();
+            if (e.vmd != null)
+            {
+                if (e.motion == null) return false;
+                if (!vmdPlayback) vmdPlayback = gameObject.AddComponent<VmdPlayback>();
+                if (!vmdPlaceholder) vmdPlaceholder = new AnimationClip { name = "VMD Pose" };
+                overrideController[placeholderClipName] = vmdPlaceholder;
+                var converter = GetComponent<AvatarDanceShapeConverter>();
+                if (converter) converter.ForceReset();
+                vmdPlayback.Bind(this, animator, e.motion);
+            }
+            else overrideController[placeholderClipName] = e.clip != null ? e.clip : placeholderClipCached;
+            if (secondaryMotion) secondaryMotion.ResetPose();
+            return true;
         }
 
         public bool PlayIndex(int index)
@@ -850,15 +973,16 @@ namespace CustomDancePlayer
             if (entries.Count == 0 || index < 0 || index >= entries.Count) return false;
             if (!EnsureAnimatorReady()) return false;
             if (playRoutine != null) StopCoroutine(playRoutine);
+            CancelPendingAudio();
             pendingStop = false;
-            playRoutine = StartCoroutine(SmoothPlayFlow(index));
+            playRoutine = StartCoroutine(SmoothPlayFlow(entries[index]));
             return true;
         }
 
-        IEnumerator SmoothPlayFlow(int index)
+        IEnumerator SmoothPlayFlow(DanceEntry e)
         {
             holdDuringTransition = true;
-            FreezeAnimator();
+            UnfreezeAnimator();
             PauseAudio();
             SetDancing(false);
             SetWaiting(true);
@@ -868,30 +992,47 @@ namespace CustomDancePlayer
             while (!IsFullyInWaiting() && Time.unscaledTime - t0 < timeout)
                 yield return null;
 
-            var prev = loadedEntry;
-
-            var e = entries[index];
-            if (e.bundle == null)
+            if (loadedEntry != null && loadedEntry != e)
+            {
+                // Both .me archives and .unity3d can contain a bundle named
+                // dance.bundle. Unity requires its old handle to be closed first.
+                if (overrideController && placeholderClipCached)
+                    overrideController[placeholderClipName] = placeholderClipCached;
+                ReleaseDanceFace();
+                if (audioSource) { audioSource.Stop(); audioSource.clip = null; }
+                UnloadEntry(loadedEntry);
+                loadedEntry = null;
+                isPlaying = false;
+                StartCoroutine(UnloadUnusedAssetsRoutine());
+            }
+            if (e.vmd != null)
+            {
+                yield return LoadVmd(e);
+                if (e.motion == null)
+                {
+                    SetWaiting(false);
+                    UnfreezeAnimator();
+                    holdDuringTransition = false;
+                    StopAndUnload();
+                    yield break;
+                }
+            }
+            else if (e.bundle == null)
             {
                 string bp = string.IsNullOrEmpty(e.bundlePath) ? e.path : e.bundlePath;
                 e.bundle = AssetBundle.LoadFromFile(bp);
-                if (e.bundle == null) { UnfreezeAnimator(); holdDuringTransition = false; yield break; }
+                if (e.bundle == null) { UnfreezeAnimator(); holdDuringTransition = false; StopAndUnload(); yield break; }
             }
-            if (e.clip == null) e.clip = e.bundle.LoadAllAssets<AnimationClip>().FirstOrDefault();
-            if (e.audio == null) e.audio = e.bundle.LoadAllAssets<AudioClip>().FirstOrDefault();
+            if (e.bundle != null)
+            {
+                if (e.clip == null) e.clip = e.bundle.LoadAllAssets<AnimationClip>().FirstOrDefault();
+                if (e.audio == null) e.audio = e.bundle.LoadAllAssets<AudioClip>().FirstOrDefault();
+            }
 
             if (!EnsureAnimatorReady()) { UnfreezeAnimator(); holdDuringTransition = false; yield break; }
 
             if (placeholderClipCached == null) placeholderClipCached = FindPlaceholderClip(defaultController, placeholderClipName);
-            if (overrideController == null || placeholderClipCached == null) { UnfreezeAnimator(); holdDuringTransition = false; yield break; }
-
-            overrideController[placeholderClipName] = e.clip != null ? e.clip : placeholderClipCached;
-
-            if (prev != null && prev != e)
-            {
-                UnloadEntry(prev);
-                StartCoroutine(UnloadUnusedAssetsRoutine());
-            }
+            if (!ApplyMotion(e)) { UnfreezeAnimator(); holdDuringTransition = false; StopAndUnload(); yield break; }
 
             if (audioSource == null) EnsureAudioSource();
             if (audioSource != null)
@@ -903,7 +1044,9 @@ namespace CustomDancePlayer
                 audioSource.loop = false;
             }
 
-            currentTotalSeconds = e.audio != null ? e.audio.length : (e.clip != null ? e.clip.length : 0f);
+            currentTotalSeconds = e.audio != null ? e.audio.length :
+                e.motion != null ? Mathf.Max(e.motion.Duration, 1f / VmdMotion.FramesPerSecond) :
+                e.clip != null ? e.clip.length : 0f;
             clockStart = Time.unscaledTimeAsDouble;
             clockOffset = 0f;
             seekPreview = null;
@@ -912,7 +1055,7 @@ namespace CustomDancePlayer
             autoNextScheduled = false;
             isPlaying = true;
 
-            currentIndex = index;
+            currentIndex = entries.IndexOf(e);
             loadedEntry = e;
             SampleDance(0f);
             UpdatePlayingNowLabel(e.id);
@@ -941,77 +1084,73 @@ namespace CustomDancePlayer
 
             if (animator != null)
             {
-                if (overrideController != null && placeholderClipCached != null)
-                    overrideController[placeholderClipName] = placeholderClipCached;
-
                 SetDancing(false);
                 SetWaiting(false);
+                // Remove the outgoing pose while its curve bindings still exist.
+                // Otherwise Unity can write the paused frame back after the swap.
+                if (isPlaying && animator.isActiveAndEnabled && animator.isInitialized &&
+                    layerIndex >= 0 && (IsOnDanceState() || (animator.IsInTransition(layerIndex) &&
+                        animator.GetNextAnimatorStateInfo(layerIndex).shortNameHash == stateHash)))
+                {
+                    int idle = Animator.StringToHash(danceLayerName + ".Idle");
+                    if (animator.HasState(layerIndex, idle))
+                    {
+                        animator.Play(idle, layerIndex, 0f);
+                        animator.Update(0f);
+                    }
+                }
+                if (isPlaying) ResetMMDBlendShapes();
+                if (overrideController != null && placeholderClipCached != null)
+                    overrideController[placeholderClipName] = placeholderClipCached;
             }
 
             ResetPlayback();
+            UnloadEntry(loadedEntry);
+            loadedEntry = null;
             UpdatePlayingNowLabel(null);
             UpdateAuthorLabel(null);
             UpdateTimeLabels(0f, 0f);
-            StartCoroutine(UnloadUnusedAssetsRoutine());
+            if (isActiveAndEnabled) StartCoroutine(UnloadUnusedAssetsRoutine());
         }
 
         public void StopPlay()
         {
-            if (!EnsureAnimatorReady())
+            if (playRoutine != null) StopCoroutine(playRoutine);
+            CancelPendingAudio();
+            guardActive = false;
+            pendingStop = true;
+            if (!isActiveAndEnabled || !EnsureAnimatorReady())
             {
-                ResetPlayback();
-                UpdatePlayingNowLabel(null);
-                UpdateAuthorLabel(null);
-                UpdateTimeLabels(0f, 0f);
+                StopAndUnload();
                 return;
             }
-            if (playRoutine != null) StopCoroutine(playRoutine);
-            pendingStop = true;
             playRoutine = StartCoroutine(SmoothStopFlow());
         }
         IEnumerator SmoothStopFlow()
         {
             holdDuringTransition = true;
-            FreezeAnimator();
+            bool frozen = animator.speed == 0f || scrubbing;
+            UnfreezeAnimator();
             PauseAudio();
-
+            StopFaceDrivers();
+            SetWaiting(false);
             SetDancing(false);
 
-            float timeout = 2f;
-            float t0 = Time.unscaledTime;
-            while (IsOnDanceState() && Time.unscaledTime - t0 < timeout)
+            // A paused Animator cannot finish its transition or restore its
+            // animated defaults. Detach the clip immediately in that case.
+            float deadline = Time.unscaledTime + 2f;
+            while (!frozen && animator && animator.isActiveAndEnabled && animator.speed > 0f &&
+                   (Time.timeScale > 0f || animator.updateMode == AnimatorUpdateMode.UnscaledTime) &&
+                   IsOnDanceState() && Time.unscaledTime < deadline)
                 yield return null;
-
-            if (overrideController != null && placeholderClipCached != null)
-                overrideController[placeholderClipName] = placeholderClipCached;
-
-            if (audioSource != null)
-            {
-                try { audioSource.Stop(); } catch { }
-                try { if (audioSource.clip != null) audioSource.clip.UnloadAudioData(); } catch { }
-                audioSource.clip = null;
-            }
-            var prev = loadedEntry;
-            loadedEntry = null;
-            if (prev != null)
-            {
-                UnloadEntry(prev);
-                StartCoroutine(UnloadUnusedAssetsRoutine());
-            }
-
-            ResetPlayback();
-            UpdatePlayingNowLabel(null);
-            UpdateAuthorLabel(null);
-            UpdateTimeLabels(0f, 0f);
-
-            UnfreezeAnimator();
-            holdDuringTransition = false;
-            playRoutine = null;
+            StopAndUnload();
         }
 
         void UnloadEntry(DanceEntry e)
         {
             if (e == null) return;
+            if (e.vmd != null && e.audio) Destroy(e.audio);
+            e.motion = null;
             try { if (e.bundle != null) e.bundle.Unload(true); } catch { }
             e.bundle = null;
             e.clip = null;
@@ -1066,8 +1205,11 @@ namespace CustomDancePlayer
 
         void OnDestroy()
         {
-            UnloadEntry(loadedEntry);
-            foreach (var e in entries) { try { e.bundle?.Unload(true); } catch { } }
+            CancelPendingAudio();
+            if (vmdPlayback) vmdPlayback.Clear();
+            if (vmdPlaceholder) Destroy(vmdPlaceholder);
+            if (overrideController) Destroy(overrideController);
+            foreach (var e in entries) UnloadEntry(e);
             entries.Clear();
             byId.Clear();
         }
@@ -1094,6 +1236,7 @@ namespace CustomDancePlayer
             autoNextScheduled = false;
         }
         public bool IsPlaying => isPlaying;
+        internal bool DrivesDanceFace => isPlaying && !pendingStop && !holdDuringTransition;
         public AnimationClip GetCurrentClip() => loadedEntry != null ? loadedEntry.clip : null;
         public float GetPlaybackTime()
         {
@@ -1462,23 +1605,31 @@ namespace CustomDancePlayer
 
         public void RescanMods()
         {
-            bool wasPlaying = isPlaying;
-            string sid = GetCurrentStableId();
-            float t = GetPlaybackTime();
-
-            LoadAllSources();
-            BuildListUI();
-
-            if (wasPlaying && !string.IsNullOrEmpty(sid))
+            if (holdDuringTransition && playRoutine != null)
             {
-                int i = entries.FindIndex(e => string.Equals(e.stableId, sid, StringComparison.OrdinalIgnoreCase));
-                if (i >= 0)
-                {
-                    PlayIndex(i);
-                    if (audioSource != null && audioSource.clip != null)
-                        audioSource.time = Mathf.Clamp(t, 0f, audioSource.clip.length);
-                }
+                StopCoroutine(playRoutine);
+                playRoutine = null;
+                CancelPendingAudio();
+                UnfreezeAnimator();
+                holdDuringTransition = false;
+                StopAndUnload();
             }
+            string path = loadedEntry?.path;
+            LoadAllSources();
+            filteredQueue = null;
+            if (loadedEntry != null)
+            {
+                int index = entries.FindIndex(e => string.Equals(e.path, path, StringComparison.OrdinalIgnoreCase));
+                if (index >= 0)
+                {
+                    currentIndex = index;
+                    entries[index] = loadedEntry;
+                    byId[loadedEntry.id] = loadedEntry;
+                }
+                else StopAndUnload();
+            }
+            if (currentIndex >= entries.Count) currentIndex = entries.Count == 0 ? -1 : 0;
+            BuildListUI();
         }
 
         bool HasBool(string param)
@@ -1501,10 +1652,25 @@ namespace CustomDancePlayer
             if (HasBool(customDancingParam)) animator.SetBool(customDancingParam, v);
         }
 
+        void StopFaceDrivers()
+        {
+            if (vmdPlayback) vmdPlayback.Clear();
+            var converter = GetComponent<AvatarDanceShapeConverter>();
+            if (converter && converter.IsConverting) converter.ForceReset();
+        }
+
+        void ReleaseDanceFace()
+        {
+            StopFaceDrivers();
+            // VMD tracks release their own bindings. Native bundle curves write
+            // directly to the renderer, outside the UniversalBlendshapes layer.
+            if (!animator || loadedEntry == null || !loadedEntry.clip) return;
+            ResetMMDBlendShapes();
+        }
+
         void ResetMMDBlendShapes()
         {
-            if (animator == null) return;
-
+            if (!animator) return;
             var smrs = animator.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             for (int s = 0; s < smrs.Length; s++)
             {
@@ -1517,7 +1683,8 @@ namespace CustomDancePlayer
                 {
                     string n = mesh.GetBlendShapeName(i);
                     if (string.IsNullOrEmpty(n)) continue;
-                    if (mmdBlendShapeNames.Contains(n)) smr.SetBlendShapeWeight(i, 0f);
+                    if (smr.GetBlendShapeWeight(i) != 0f && VmdFace.IsExpression(VmdMotion.Name(n)))
+                        smr.SetBlendShapeWeight(i, 0f);
                 }
             }
         }
