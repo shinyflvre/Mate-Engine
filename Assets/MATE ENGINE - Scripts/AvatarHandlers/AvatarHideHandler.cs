@@ -1,568 +1,364 @@
-using UnityEngine;
 using System;
-using System.Runtime.InteropServices;
-using System.Diagnostics;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using UnityEngine;
 
 public class AvatarHideHandler : MonoBehaviour
 {
-    public int snapThresholdPx = 12;
-    public int unsnapThresholdPx = 24;
-    public int edgeInsetPx = 0;
+    [Header("Feature")]
+    public bool enableHiding = true;
 
-    public int adjacencyTolerancePx = 6;
-    public int adjacencyMinVerticalOverlapPx = 32;
+    [Header("Animator")]
+    public Animator animator;
+    public string hideLeftParam = "HideLeft";
+    public string hideRightParam = "HideRight";
+    public string hideLeftState = "Hide Left";
+    public string hideRightState = "Hide Right";
+    [Tooltip("Animator bools that end hiding when they become true")]
+    public string[] releaseIfBoolTrue = { "isBigScreen", "isBigScreenAlarm", "isWindowSit", "isSitting", "IsSleeping", "isCustomDancing", "isWaitingForDancing" };
+    [Tooltip("Animator bools whose feature positions the window itself, so the avatar is not moved back inside on release")]
+    public string[] windowOwnerBools = { "isBigScreen", "isBigScreenAlarm", "isWindowSit" };
 
-    public bool enableSmoothing = true;
-    [Range(0.01f, 0.5f)] public float smoothingTime = 0.10f;
-    public float smoothingMaxSpeed = 6000f;
-    public bool keepTopmostWhileSnapped = true;
-    public float unsnapGraceTime = 0.12f;
-    public float unsnapCooldownSeconds = 0.3f;
+    [Header("Trigger")]
+    [Tooltip("Cursor distance in pixels to an outer monitor edge that starts hiding while dragging")]
+    public int edgeTriggerPx = 12;
+    [Tooltip("Also start hiding when the hips are dragged past an outer monitor edge")]
+    public bool triggerWhenHipsPassEdge = true;
+    [Tooltip("Pixels the cursor has to be dragged back inward to leave the hide pose")]
+    public int releaseDragPx = 90;
+    [Tooltip("Seconds to wait for the hide state before giving up")]
+    public float maxWaitForHideState = 1.5f;
 
-    Animator animator;
-    AvatarAnimatorController controller;
-    IntPtr unityHWND;
+    [Header("Edge Alignment")]
+    [Tooltip("How far the hands sit inside the screen edge, in avatar units (1 = avatar hip height, 0.1 = 10 %). Higher shows more of the avatar")]
+    [Range(-0.5f, 0.5f)] public float gripInset = 0.1f;
+    [Tooltip("Smoothing time in seconds while the window follows the grip onto the edge")]
+    public float slideToEdgeTime = 0.12f;
+    [Tooltip("On release without dragging, the avatar root is moved this far inside the monitor (avatar units)")]
+    [Range(0f, 2f)] public float returnInsideMargin = 0.6f;
 
-    Transform leftHand;
-    Transform rightHand;
-
-    // The model root carries the Animator and localScale (root motion is off). The anchor is a
-    // FIXED point on the avatar, expressed in this root's local space: anchorRoot.TransformPoint().
-    //  - Animation-proof: the local offset is frozen at snap, so the hand may animate without
-    //    dragging the window.
-    //  - Scale-correct: TransformPoint re-applies localScale, so the point tracks the edge as the
-    //    avatar grows/shrinks -> stays pixel-locked to the screen edge instead of drifting in/out.
-    Transform anchorRoot;
-    Vector3 localAnchorOffset;
-    Camera cam;
+    [Header("Camera")]
+    public Camera targetCamera;
 
     enum Side { None, Left, Right }
-    Side snappedSide = Side.None;
+    enum Phase { None, Entering, Sliding, Locked }
 
-    int cursorOffsetY;
-    float velX, velY;
-    bool smoothingActive;
+    Side side = Side.None;
+    Phase phase = Phase.None;
+    AvatarAnimatorController controller;
+    RuntimeAnimatorController cachedController;
+    Avatar cachedAvatar;
+    Transform hips, leftHand, rightHand;
+    int hideLeftHash, hideRightHash;
+    bool hasHideParams;
+    int[] releaseHashes = new int[0];
+    int[] windowOwnerHashes = new int[0];
+    IntPtr hwnd = IntPtr.Zero;
+    IntPtr hideMonitor = IntPtr.Zero;
+    Vector3 anchorLocal;
+    float hideStartTime;
+    float slideVelocity;
+    int referenceInwardPx;
     bool wasDragging;
-    float snappedAt;
-    float unsnapCooldownUntil;
+    bool rearmRequired;
 
-    int dragBaseW;
-    int dragBaseH;
-
-    IntPtr snappedHmon = IntPtr.Zero;
-
-    // Desktop-X the anchor point is pinned to for as long as we stay snapped (the screen edge).
-    // Captured once at snap time, then held pixel-exact every frame -> no drift on scale/animation.
-    int lockedAnchorDeskX;
-    bool hasLock;
-
-    struct MonitorData
-    {
-        public IntPtr hmon;
-        public RECT rect;
-    }
-
-    void Start()
-    {
-#if UNITY_STANDALONE_WIN
-        unityHWND = Process.GetCurrentProcess().MainWindowHandle;
-#endif
-        animator = GetComponent<Animator>();
-        controller = GetComponent<AvatarAnimatorController>();
-        if (animator != null && animator.isHuman && animator.avatar != null)
-        {
-            leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
-            rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
-        }
-        anchorRoot = transform;
-        cam = Camera.main;
-        if (cam == null) cam = FindObjectOfType<Camera>();
-        unsnapCooldownUntil = -1f;
-        dragBaseW = 0;
-        dragBaseH = 0;
-        lockedAnchorDeskX = 0;
-        hasLock = false;
-    }
+    public bool IsHidden => side != Side.None;
 
     void OnDisable()
     {
-        SetHide(false, false);
-        snappedSide = Side.None;
-        snappedHmon = IntPtr.Zero;
-        unsnapCooldownUntil = -1f;
-        SetTopMost(false);
-        hasLock = false;
+        if (side != Side.None) ClearState();
+        rearmRequired = false;
+        wasDragging = false;
     }
 
-    void Update()
+    void LateUpdate()
     {
-#if !UNITY_STANDALONE_WIN
-        return;
-#else
-        if (unityHWND == IntPtr.Zero || animator == null || controller == null) return;
+        if (Application.isEditor) return;
+        if (!Prepare()) return;
 
-        if (controller.isDragging && !wasDragging)
+        bool dragging = controller != null && controller.isDragging;
+        if (GetCursorPos(out POINT cursor))
         {
-            if (GetWindowRect(unityHWND, out RECT wr) && GetCursorPos(out POINT cp))
-            {
-                dragBaseW = Math.Max(1, wr.Right - wr.Left);
-                dragBaseH = Math.Max(1, wr.Bottom - wr.Top);
-                cursorOffsetY = cp.y - wr.Top;
-                smoothingActive = false;
-                velX = 0f;
-                velY = 0f;
-            }
+            if (side == Side.None) UpdateNotHidden(cursor, dragging);
+            else UpdateHidden(cursor, dragging);
         }
+        if (!dragging) rearmRequired = false;
+        wasDragging = dragging;
+    }
 
-        EnsureSaneWindowSize();
-
-        if (controller.isDragging)
+    bool Prepare()
+    {
+        if (animator == null) animator = GetComponent<Animator>();
+        if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null) return false;
+        if (controller == null) controller = GetComponent<AvatarAnimatorController>();
+        if (targetCamera == null) targetCamera = Camera.main;
+        if (targetCamera == null) return false;
+        if (hwnd == IntPtr.Zero) hwnd = Process.GetCurrentProcess().MainWindowHandle;
+        if (hwnd == IntPtr.Zero) return false;
+        if (cachedController != animator.runtimeAnimatorController) CacheParameters();
+        if (cachedAvatar != animator.avatar) CacheBones();
+        if (!hasHideParams)
         {
-            if (!GetCursorPos(out POINT cp)) { wasDragging = controller.isDragging; return; }
-            if (!GetWindowRect(unityHWND, out RECT wrCur)) { wasDragging = controller.isDragging; return; }
-
-            IntPtr hmonWin = MonitorFromWindow(unityHWND, MONITOR_DEFAULTTONEAREST);
-            RECT monWin = GetMonitorRectFromHandle(hmonWin);
-
-            bool allowLeftEdge;
-            bool allowRightEdge;
-            GetAllowedEdgesForMonitor(hmonWin, out allowLeftEdge, out allowRightEdge);
-
-            // Snap detection uses the clinging hand = whichever hand is nearest that edge. This is
-            // symmetric and independent of which arm the (mirrored) animation reaches with.
-            Transform clingLeft = GetClingHand(Side.Left, out int handLeftDesk);
-            Transform clingRight = GetClingHand(Side.Right, out int handRightDesk);
-
-            int center = wrCur.Left + Math.Max(1, (wrCur.Right - wrCur.Left) / 2);
-            if (clingLeft == null) handLeftDesk = center;
-            if (clingRight == null) handRightDesk = center;
-
-            int thrSnap = Math.Max(1, snapThresholdPx);
-            int leftEdgeX = monWin.Left + edgeInsetPx;
-            int rightEdgeX = (monWin.Right - 1) - edgeInsetPx;
-
-            bool nearLeft = allowLeftEdge && Mathf.Abs(handLeftDesk - leftEdgeX) <= thrSnap;
-            bool nearRight = allowRightEdge && Mathf.Abs(handRightDesk - rightEdgeX) <= thrSnap;
-
-            if (snappedSide == Side.None)
-            {
-                if (Time.unscaledTime >= unsnapCooldownUntil)
-                {
-                    if (nearLeft) SnapTo(Side.Left, cp, hmonWin, monWin);
-                    else if (nearRight) SnapTo(Side.Right, cp, hmonWin, monWin);
-                }
-            }
-            else
-            {
-                if (Time.unscaledTime >= snappedAt + unsnapGraceTime)
-                {
-                    RECT monSnap = GetSnappedMonitorRect();
-                    int edgeX = GetBaseDesiredEdgeX(monSnap, snappedSide);
-                    int thrUnsnap = Math.Max(1, unsnapThresholdPx);
-                    if (Mathf.Abs(cp.x - edgeX) > thrUnsnap) Unsnap();
-                }
-            }
-
-            if (snappedSide != Side.None)
-            {
-                if (!GetWindowRect(unityHWND, out RECT wr2)) { wasDragging = controller.isDragging; return; }
-
-                int tx = ComputeHoldLeft(wr2.Left);
-                int ty = cp.y - cursorOffsetY;
-
-                MoveSmooth(wr2.Left, wr2.Top, tx, ty);
-
-                if (keepTopmostWhileSnapped) SetTopMost(true);
-            }
+            if (side != Side.None) ClearState();
+            return false;
         }
-        else
+        return true;
+    }
+
+    void CacheParameters()
+    {
+        cachedController = animator.runtimeAnimatorController;
+        hideLeftHash = Animator.StringToHash(hideLeftParam);
+        hideRightHash = Animator.StringToHash(hideRightParam);
+        var boolNames = new HashSet<string>();
+        foreach (var p in animator.parameters)
+            if (p.type == AnimatorControllerParameterType.Bool) boolNames.Add(p.name);
+        hasHideParams = boolNames.Contains(hideLeftParam) && boolNames.Contains(hideRightParam);
+        releaseHashes = ToHashes(releaseIfBoolTrue, boolNames);
+        windowOwnerHashes = ToHashes(windowOwnerBools, boolNames);
+    }
+
+    static int[] ToHashes(string[] names, HashSet<string> existing)
+    {
+        var list = new List<int>();
+        if (names != null)
+            foreach (var n in names)
+                if (!string.IsNullOrEmpty(n) && existing.Contains(n)) list.Add(Animator.StringToHash(n));
+        return list.ToArray();
+    }
+
+    void CacheBones()
+    {
+        cachedAvatar = animator.avatar;
+        bool human = animator.isHuman;
+        hips = human ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+        leftHand = human ? animator.GetBoneTransform(HumanBodyBones.LeftHand) : null;
+        rightHand = human ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+    }
+
+    void UpdateNotHidden(POINT cursor, bool dragging)
+    {
+        if (!enableHiding || !dragging || AnyTrue(releaseHashes)) return;
+        bool triggered = FindTrigger(cursor, out Side s, out IntPtr monitor, out RECT rect);
+        if (rearmRequired)
         {
-            if (snappedSide != Side.None)
-            {
-                if (!GetWindowRect(unityHWND, out RECT wr)) return;
-
-                int tx = ComputeHoldLeft(wr.Left);
-                int ty = wr.Top;
-
-                MoveSmooth(wr.Left, wr.Top, tx, ty);
-
-                if (keepTopmostWhileSnapped) SetTopMost(true);
-            }
-        }
-
-        wasDragging = controller.isDragging;
-#endif
-    }
-
-#if UNITY_STANDALONE_WIN
-    int GetBaseDesiredEdgeX(RECT mon, Side side)
-    {
-        if (side == Side.Left) return mon.Left + edgeInsetPx;
-        if (side == Side.Right) return (mon.Right - 1) - edgeInsetPx;
-        return 0;
-    }
-
-    // New window-left so the anchor point lands exactly on the locked desktop-X. The anchor's
-    // position within the window is independent of where the window is, so a single error-
-    // correcting shift pins it pixel-exact and keeps it there while the avatar animates or scales.
-    int ComputeHoldLeft(int currentLeft)
-    {
-        if (!hasLock) return currentLeft;
-        if (!TryGetAnchorDesktopX(out int anchorDesk)) return currentLeft;
-        return currentLeft + (lockedAnchorDeskX - anchorDesk);
-    }
-
-    void GetAllowedEdgesForMonitor(IntPtr hmon, out bool allowLeft, out bool allowRight)
-    {
-        List<MonitorData> mons = GetAllMonitors();
-        if (mons.Count == 0)
-        {
-            allowLeft = false;
-            allowRight = false;
+            if (!triggered) rearmRequired = false;
             return;
         }
+        if (!triggered) return;
 
-        if (mons.Count == 1)
+        side = s;
+        hideMonitor = monitor;
+        phase = Phase.Entering;
+        hideStartTime = Time.unscaledTime;
+        slideVelocity = 0f;
+        referenceInwardPx = InwardPx(cursor.x, rect, side);
+        animator.SetBool(hideLeftHash, side == Side.Left);
+        animator.SetBool(hideRightHash, side == Side.Right);
+    }
+
+    void UpdateHidden(POINT cursor, bool dragging)
+    {
+        if (!enableHiding || AnyTrue(releaseHashes))
         {
-            allowLeft = true;
-            allowRight = true;
+            Release(dragging);
             return;
         }
-
-        RECT cur = GetMonitorRectFromHandle(hmon);
-        bool hasLeftNeighbor = false;
-        bool hasRightNeighbor = false;
-
-        int tol = Mathf.Max(0, adjacencyTolerancePx);
-        int minOverlap = Mathf.Max(1, adjacencyMinVerticalOverlapPx);
-
-        for (int i = 0; i < mons.Count; i++)
+        if (!TryGetMonitorRect(hideMonitor, out RECT rect))
         {
-            RECT r = mons[i].rect;
-
-            int overlap = VerticalOverlap(cur, r);
-            if (overlap < minOverlap) continue;
-
-            if (Mathf.Abs(r.Right - cur.Left) <= tol) hasLeftNeighbor = true;
-            if (Mathf.Abs(r.Left - cur.Right) <= tol) hasRightNeighbor = true;
-
-            if (hasLeftNeighbor && hasRightNeighbor) break;
+            hideMonitor = MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST);
+            if (!TryGetMonitorRect(hideMonitor, out rect)) return;
         }
-
-        allowLeft = !hasLeftNeighbor;
-        allowRight = !hasRightNeighbor;
-    }
-
-    int VerticalOverlap(RECT a, RECT b)
-    {
-        int top = Math.Max(a.Top, b.Top);
-        int bottom = Math.Min(a.Bottom, b.Bottom);
-        return Math.Max(0, bottom - top);
-    }
-
-    List<MonitorData> GetAllMonitors()
-    {
-        List<MonitorData> list = new List<MonitorData>();
-        GCHandle gch = GCHandle.Alloc(list);
-        IntPtr data = GCHandle.ToIntPtr(gch);
-
-        MonitorEnumProc proc = (IntPtr hMonitor, IntPtr hdcMonitor, ref RECT lprcMonitor, IntPtr dwData) =>
+        if (dragging)
         {
-            GCHandle h = GCHandle.FromIntPtr(dwData);
-            List<MonitorData> target = (List<MonitorData>)h.Target;
-
-            MONITORINFO mi = new MONITORINFO();
-            mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
-            if (GetMonitorInfo(hMonitor, ref mi))
+            int inward = InwardPx(cursor.x, rect, side);
+            if (!wasDragging) referenceInwardPx = inward;
+            else if (inward - referenceInwardPx > releaseDragPx)
             {
-                MonitorData md;
-                md.hmon = hMonitor;
-                md.rect = mi.rcMonitor;
-                target.Add(md);
+                Release(true);
+                rearmRequired = true;
+                return;
             }
-            return true;
+        }
+        if (phase == Phase.Entering)
+        {
+            if (IsInHideState())
+            {
+                anchorLocal = transform.InverseTransformPoint(LiveAnchorWorld());
+                phase = Phase.Sliding;
+            }
+            else if (Time.unscaledTime - hideStartTime > maxWaitForHideState)
+            {
+                Release(dragging);
+                rearmRequired = dragging;
+                return;
+            }
+        }
+        AlignGripToEdge(rect);
+    }
+
+    bool FindTrigger(POINT cursor, out Side s, out IntPtr monitor, out RECT rect)
+    {
+        s = Side.None;
+        monitor = MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST);
+        if (!TryGetMonitorRect(monitor, out rect)) return false;
+
+        float hipsX = float.NaN;
+        if (triggerWhenHipsPassEdge && hips != null && ProjectToDesktop(hips.position, out float hx)) hipsX = hx;
+
+        bool nearLeft = cursor.x - rect.Left <= edgeTriggerPx || (!float.IsNaN(hipsX) && hipsX < rect.Left);
+        bool nearRight = (rect.Right - 1) - cursor.x <= edgeTriggerPx || (!float.IsNaN(hipsX) && hipsX > rect.Right);
+
+        if (nearLeft && IsOuterEdge(rect, Side.Left, cursor.y)) s = Side.Left;
+        else if (nearRight && IsOuterEdge(rect, Side.Right, cursor.y)) s = Side.Right;
+        return s != Side.None;
+    }
+
+    static bool IsOuterEdge(RECT rect, Side s, int y)
+    {
+        var outside = new POINT
+        {
+            x = s == Side.Left ? rect.Left - 1 : rect.Right,
+            y = Mathf.Clamp(y, rect.Top, rect.Bottom - 1)
         };
-
-        EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, proc, data);
-        gch.Free();
-        return list;
+        return MonitorFromPoint(outside, MONITOR_DEFAULTTONULL) == IntPtr.Zero;
     }
 
-    // The hand that clings to this edge: whichever hand currently sits nearest the edge.
-    // Returns its transform and desktop-X, or null if neither hand is usable this frame.
-    Transform GetClingHand(Side side, out int handDeskX)
+    bool IsInHideState()
     {
-        handDeskX = 0;
-        bool okL = TryGetWorldDesktopX(leftHand, out int lx);
-        bool okR = TryGetWorldDesktopX(rightHand, out int rx);
+        if (animator.IsInTransition(0)) return false;
+        return animator.GetCurrentAnimatorStateInfo(0).IsName(side == Side.Left ? hideLeftState : hideRightState);
+    }
 
-        if (!okL && !okR) return null;
-        if (okL && !okR) { handDeskX = lx; return leftHand; }
-        if (okR && !okL) { handDeskX = rx; return rightHand; }
+    Vector3 LiveAnchorWorld()
+    {
+        Vector3 grip;
+        if (leftHand != null && rightHand != null) grip = (leftHand.position + rightHand.position) * 0.5f;
+        else if (leftHand != null) grip = leftHand.position;
+        else if (rightHand != null) grip = rightHand.position;
+        else grip = hips != null ? hips.position : transform.position;
 
-        // Both valid: the clinging hand is the one closer to that edge.
-        if (side == Side.Left)
+        Vector3 inwardWorld = targetCamera.transform.right * (side == Side.Left ? 1f : -1f);
+        return grip - inwardWorld * (gripInset * AvatarUnitWorld());
+    }
+
+    void AlignGripToEdge(RECT rect)
+    {
+        Vector3 anchorWorld = phase == Phase.Entering ? LiveAnchorWorld() : transform.TransformPoint(anchorLocal);
+        if (!ProjectToDesktop(anchorWorld, out float anchorX)) return;
+        if (!GetWindowRect(hwnd, out RECT win)) return;
+
+        float edgeX = side == Side.Left ? rect.Left : rect.Right;
+        float targetLeft = win.Left + (edgeX - anchorX);
+        float nextLeft = targetLeft;
+        if (phase == Phase.Entering)
         {
-            if (lx <= rx) { handDeskX = lx; return leftHand; }
-            handDeskX = rx; return rightHand;
+            nextLeft = Mathf.SmoothDamp(win.Left, targetLeft, ref slideVelocity, Mathf.Max(0.01f, slideToEdgeTime), Mathf.Infinity, Time.unscaledDeltaTime);
         }
-        else
+        else if (phase == Phase.Sliding)
         {
-            if (rx >= lx) { handDeskX = rx; return rightHand; }
-            handDeskX = lx; return leftHand;
+            nextLeft = Mathf.SmoothDamp(win.Left, targetLeft, ref slideVelocity, Mathf.Max(0.01f, slideToEdgeTime), Mathf.Infinity, Time.unscaledDeltaTime);
+            if (Mathf.Abs(targetLeft - nextLeft) <= 1f)
+            {
+                nextLeft = targetLeft;
+                phase = Phase.Locked;
+            }
+        }
+        int x = Mathf.RoundToInt(nextLeft);
+        if (x != win.Left) SetWindowPos(hwnd, IntPtr.Zero, x, win.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+
+    void Release(bool dragging)
+    {
+        Side oldSide = side;
+        IntPtr oldMonitor = hideMonitor;
+        bool windowOwned = AnyTrue(windowOwnerHashes);
+        ClearState();
+        if (!dragging && !windowOwned) MoveRootInside(oldSide, oldMonitor);
+    }
+
+    void ClearState()
+    {
+        side = Side.None;
+        phase = Phase.None;
+        slideVelocity = 0f;
+        hideMonitor = IntPtr.Zero;
+        if (animator != null && animator.isActiveAndEnabled && hasHideParams)
+        {
+            animator.SetBool(hideLeftHash, false);
+            animator.SetBool(hideRightHash, false);
         }
     }
 
-    // Desktop-X of the frozen anchor point: a fixed local spot on the avatar, re-projected each
-    // frame. TransformPoint re-applies the root's current localScale, so it tracks the edge on zoom.
-    bool TryGetAnchorDesktopX(out int x)
+    void MoveRootInside(Side oldSide, IntPtr monitor)
     {
-        x = 0;
-        if (anchorRoot == null) return false;
-        return TryGetWorldDesktopX(anchorRoot.TransformPoint(localAnchorOffset), out x);
+        if (oldSide == Side.None || returnInsideMargin <= 0f) return;
+        if (!TryGetMonitorRect(monitor, out RECT rect)) return;
+        if (!GetWindowRect(hwnd, out RECT win)) return;
+
+        Vector3 root = transform.position;
+        if (!ProjectToDesktop(root, out float rootX)) return;
+        if (!ProjectToDesktop(root + targetCamera.transform.right * AvatarUnitWorld(), out float unitX)) return;
+
+        float margin = returnInsideMargin * Mathf.Abs(unitX - rootX);
+        float shift = oldSide == Side.Left
+            ? Mathf.Max(0f, rect.Left + margin - rootX)
+            : Mathf.Min(0f, rect.Right - margin - rootX);
+        int dx = Mathf.RoundToInt(shift);
+        if (dx != 0) SetWindowPos(hwnd, IntPtr.Zero, win.Left + dx, win.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     }
 
-    bool TryGetWorldDesktopX(Transform t, out int x)
+    float AvatarUnitLocal() => animator != null && animator.isHuman ? animator.humanScale : 1f;
+
+    float AvatarUnitWorld() => AvatarUnitLocal() * Mathf.Abs(transform.lossyScale.x);
+
+    bool AnyTrue(int[] hashes)
     {
-        x = 0;
-        if (t == null) return false;
-        return TryGetWorldDesktopX(t.position, out x);
+        for (int i = 0; i < hashes.Length; i++)
+            if (animator.GetBool(hashes[i])) return true;
+        return false;
     }
 
-    bool TryGetWorldDesktopX(Vector3 world, out int x)
+    static int InwardPx(int x, RECT rect, Side s) => s == Side.Left ? x - rect.Left : (rect.Right - 1) - x;
+
+    bool ProjectToDesktop(Vector3 world, out float x)
     {
-        x = 0;
-        if (cam == null) return false;
-        if (!GetUnityClientRect(out RECT uCli)) return false;
-
-        Vector3 sp = cam.WorldToScreenPoint(world);
-        if (sp.z < 0.01f) return false;
-
-        float clientW = Mathf.Max(1f, uCli.Right - uCli.Left);
-        float pxW = Mathf.Max(1, cam.pixelWidth);
-        float sx = Mathf.Clamp(sp.x, 0, cam.pixelWidth) * (clientW / pxW);
-        x = uCli.Left + Mathf.RoundToInt(sx);
+        x = 0f;
+        if (!GetClientRect(hwnd, out RECT client)) return false;
+        var origin = new POINT();
+        if (!ClientToScreen(hwnd, ref origin)) return false;
+        Vector3 sp = targetCamera.WorldToScreenPoint(world);
+        float clientWidth = Mathf.Max(1, client.Right - client.Left);
+        x = origin.x + sp.x * (clientWidth / Mathf.Max(1, targetCamera.pixelWidth));
         return true;
     }
 
-    void SnapTo(Side side, POINT cp, IntPtr hmon, RECT mon)
+    static bool TryGetMonitorRect(IntPtr monitor, out RECT rect)
     {
-        if (!GetWindowRect(unityHWND, out RECT wr)) return;
-
-        int w = Math.Max(1, wr.Right - wr.Left);
-        int h = Math.Max(1, wr.Bottom - wr.Top);
-
-        if (dragBaseW <= 0) dragBaseW = w;
-        if (dragBaseH <= 0) dragBaseH = h;
-
-        cursorOffsetY = cp.y - wr.Top;
-        snappedSide = side;
-        snappedHmon = hmon;
-
-        SetHide(side == Side.Left, side == Side.Right);
-
-        int baseDesired = GetBaseDesiredEdgeX(mon, side);
-
-        // 1) Freeze the clinging hand's current spot as a local offset on the avatar. From now on
-        //    the anchor is this fixed body point (re-projected each frame), NOT the live hand -> the
-        //    hand may animate without moving the window, and it scales with the avatar at the edge.
-        Transform hand = GetClingHand(side, out int handDesk);
-        int handWinX;
-        if (hand != null && anchorRoot != null)
-        {
-            localAnchorOffset = anchorRoot.InverseTransformPoint(hand.position);
-            handWinX = Mathf.Clamp(handDesk - wr.Left, 0, w);
-        }
-        else
-        {
-            localAnchorOffset = Vector3.zero; // fall back to the root itself
-            handWinX = Math.Max(1, w / 2);
-        }
-
-        // 2) Align that anchor point to the monitor edge (the visual snap the user dragged to).
-        int tx = baseDesired - handWinX;
-        int ty = cp.y - cursorOffsetY;
-        MoveOnly(tx, ty);
-
-        // 3) Lock the anchor's resulting desktop-X (the edge) and hold it pixel-exact afterwards.
-        lockedAnchorDeskX = TryGetAnchorDesktopX(out int anchorDesk) ? anchorDesk : baseDesired;
-        hasLock = true;
-
-        smoothingActive = enableSmoothing;
-        velX = 0f;
-        velY = 0f;
-        snappedAt = Time.unscaledTime;
-
-        if (keepTopmostWhileSnapped) SetTopMost(true);
-    }
-
-    void Unsnap()
-    {
-        snappedSide = Side.None;
-        snappedHmon = IntPtr.Zero;
-        SetHide(false, false);
-        smoothingActive = false;
-        velX = 0f;
-        velY = 0f;
-        SetTopMost(false);
-
-        hasLock = false;
-
-        if (controller != null && controller.isDragging)
-            unsnapCooldownUntil = Time.unscaledTime + Mathf.Max(0f, unsnapCooldownSeconds);
-    }
-
-    void SetHide(bool left, bool right)
-    {
-        animator.SetBool("HideLeft", left);
-        animator.SetBool("HideRight", right);
-    }
-
-    void MoveSmooth(int curX, int curY, int targetX, int targetY)
-    {
-        if (!enableSmoothing || !smoothingActive)
-        {
-            if (curX != targetX || curY != targetY) MoveOnly(targetX, targetY);
-            return;
-        }
-
-        float dt = Time.unscaledDeltaTime;
-        float nx = Mathf.SmoothDamp(curX, targetX, ref velX, smoothingTime, smoothingMaxSpeed, dt);
-        float ny = Mathf.SmoothDamp(curY, targetY, ref velY, smoothingTime, smoothingMaxSpeed, dt);
-        int ix = Mathf.RoundToInt(nx);
-        int iy = Mathf.RoundToInt(ny);
-
-        if (Mathf.Abs(targetX - ix) <= 1 && Mathf.Abs(targetY - iy) <= 1)
-        {
-            ix = targetX;
-            iy = targetY;
-            smoothingActive = false;
-            velX = 0f;
-            velY = 0f;
-        }
-
-        if (ix != curX || iy != curY) MoveOnly(ix, iy);
-    }
-
-    void MoveOnly(int x, int y)
-    {
-        SetWindowPos(unityHWND, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-    }
-
-    void EnsureSaneWindowSize()
-    {
-        if (!GetWindowRect(unityHWND, out RECT wr)) return;
-        RECT vs = GetVirtualScreenRect();
-
-        int w = Math.Max(1, wr.Right - wr.Left);
-        int h = Math.Max(1, wr.Bottom - wr.Top);
-        int vw = Math.Max(1, vs.Right - vs.Left);
-        int vh = Math.Max(1, vs.Bottom - vs.Top);
-
-        if (w <= vw && h <= vh) return;
-
-        int targetW = dragBaseW > 0 ? Mathf.Clamp(dragBaseW, 1, vw) : Mathf.Clamp(w, 1, vw);
-        int targetH = dragBaseH > 0 ? Mathf.Clamp(dragBaseH, 1, vh) : Mathf.Clamp(h, 1, vh);
-
-        SetWindowPos(unityHWND, IntPtr.Zero, 0, 0, targetW, targetH, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
-    }
-
-    RECT GetSnappedMonitorRect()
-    {
-        if (snappedHmon != IntPtr.Zero) return GetMonitorRectFromHandle(snappedHmon);
-        return GetMonitorFromWindow(unityHWND);
-    }
-
-    RECT GetMonitorRectFromHandle(IntPtr hmon)
-    {
-        RECT fallback = GetVirtualScreenRect();
-        if (hmon == IntPtr.Zero) return fallback;
-
-        MONITORINFO mi = new MONITORINFO();
-        mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
-        if (!GetMonitorInfo(hmon, ref mi)) return fallback;
-        return mi.rcMonitor;
-    }
-
-    RECT GetMonitorFromWindow(IntPtr hwnd)
-    {
-        RECT fallback = GetVirtualScreenRect();
-        IntPtr hmon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
-        if (hmon == IntPtr.Zero) return fallback;
-
-        MONITORINFO mi = new MONITORINFO();
-        mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
-        if (!GetMonitorInfo(hmon, ref mi)) return fallback;
-        return mi.rcMonitor;
-    }
-
-    RECT GetVirtualScreenRect()
-    {
-        RECT r;
-        r.Left = GetSystemMetrics(SM_XVIRTUALSCREEN);
-        r.Top = GetSystemMetrics(SM_YVIRTUALSCREEN);
-        r.Right = r.Left + GetSystemMetrics(SM_CXVIRTUALSCREEN);
-        r.Bottom = r.Top + GetSystemMetrics(SM_CYVIRTUALSCREEN);
-        return r;
-    }
-
-    bool GetUnityClientRect(out RECT r)
-    {
-        r = new RECT();
-        if (!GetClientRect(unityHWND, out RECT client)) return false;
-
-        POINT p;
-        p.x = 0;
-        p.y = 0;
-        if (!ClientToScreen(unityHWND, ref p)) return false;
-
-        r.Left = p.x;
-        r.Top = p.y;
-        r.Right = p.x + client.Right;
-        r.Bottom = p.y + client.Bottom;
+        rect = new RECT();
+        if (monitor == IntPtr.Zero) return false;
+        var info = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
+        if (!GetMonitorInfo(monitor, ref info)) return false;
+        rect = info.rcMonitor;
         return true;
     }
 
-    void SetTopMost(bool on)
-    {
-        SetWindowPos(unityHWND, on ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-    }
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int x, y; }
+    [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; }
 
-    delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdcMonitor, ref RECT lprcMonitor, IntPtr dwData);
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct RECT { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct POINT { public int x; public int y; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public int dwFlags; }
-
-    [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT lpPoint);
-    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
-    [DllImport("user32.dll")] static extern int GetSystemMetrics(int nIndex);
-    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
-    [DllImport("user32.dll", SetLastError = true)] static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
-    [DllImport("user32.dll", SetLastError = true)] static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
-    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
-    [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
-    [DllImport("user32.dll")] static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr lprcClip, MonitorEnumProc lpfnEnum, IntPtr dwData);
-
-    static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
-    static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
-
+    const uint MONITOR_DEFAULTTONULL = 0;
     const uint MONITOR_DEFAULTTONEAREST = 2;
-
     const uint SWP_NOSIZE = 0x0001;
-    const uint SWP_NOMOVE = 0x0002;
     const uint SWP_NOZORDER = 0x0004;
     const uint SWP_NOACTIVATE = 0x0010;
 
-    const int SM_CXVIRTUALSCREEN = 78;
-    const int SM_CYVIRTUALSCREEN = 79;
-    const int SM_XVIRTUALSCREEN = 76;
-    const int SM_YVIRTUALSCREEN = 77;
-#endif
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT point);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT point, uint flags);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hWnd, out RECT rect);
+    [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr hWnd, ref POINT point);
+    [DllImport("user32.dll", SetLastError = true)] static extern bool SetWindowPos(IntPtr hWnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
 }

@@ -33782,7 +33782,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.26999998, b: 0.96203995, a: 1}
-  m_Intensity: 3.2992056e-30
+  m_Intensity: 2.5640161e-30
   m_Range: 0.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -76343,7 +76343,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 6.598411e-30
+  m_Intensity: 5.1280322e-30
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -100385,7 +100385,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0, g: 0.44799995, b: 1, a: 1}
-  m_Intensity: 4.9488086e-30
+  m_Intensity: 3.846024e-30
   m_Range: 1
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -119560,7 +119560,7 @@ MonoBehaviour:
   animator: {fileID: 5823227879768727422}
   SOUND_THRESHOLD: 0.2
   allowedApps: []
-  totalIdleAnimations: 26
+  totalIdleAnimations: 30
   IDLE_SWITCH_TIME: 10
   IDLE_TRANSITION_TIME: 1
   DANCE_CLIP_COUNT: 14
@@ -119587,6 +119587,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   dragStartSound: {fileID: 589794184}
   dragStopSound: {fileID: 2002292324}
+  dragStartSoundList:
+  - {fileID: 8300000, guid: 097e7f35c34aa1a47b44609a0f65a4b1, type: 3}
+  dragStopSoundList:
+  - {fileID: 8300000, guid: 07240424239189b4d8d1c3e33c4f9838, type: 3}
   maxHighPitchPercent: 20
   maxLowPitchPercent: 40
 --- !u!114 &1758352188
@@ -128911,8 +128915,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a219f202e685254e9d281ca1bfd9510, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  dragStartClip: {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
-  dragStopClip: {fileID: 8300000, guid: d0bf23f9031d3c4428d742d48e21b92c, type: 3}
+  dragStartClip:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  dragStopClip:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   petRegionOverrides:
   - regionName: Head
     fallbackRegionIndex: 0
@@ -164599,7 +164609,7 @@ MonoBehaviour:
   animator: {fileID: 3413798298612318513}
   SOUND_THRESHOLD: 0.2
   allowedApps: []
-  totalIdleAnimations: 26
+  totalIdleAnimations: 30
   IDLE_SWITCH_TIME: 10
   IDLE_TRANSITION_TIME: 1
   DANCE_CLIP_COUNT: 14
@@ -185578,6 +185588,7 @@ GameObject:
   - component: {fileID: 8924917334924735516}
   - component: {fileID: 8924917334924735518}
   - component: {fileID: 8924917334924735520}
+  - component: {fileID: 8924917334924735521}
   m_Layer: 10
   m_Name: VRMModel
   m_TagString: Untagged
@@ -256923,7 +256934,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 1.6496028e-30
+    fadeCurrentValue: 1.2820081e-30
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -256947,7 +256958,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 1.6496028e-30
+    fadeCurrentValue: 1.2820081e-30
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -256971,7 +256982,7 @@ MonoBehaviour:
     groupID: ambi_lights
     exclusiveTags:
     - lights
-    fadeCurrentValue: 1.6496028e-30
+    fadeCurrentValue: 1.2820081e-30
     fadeTarget: 0
     isFading: 1
     hasYSet: 0
@@ -264361,6 +264372,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   dragStartSound: {fileID: 589794184}
   dragStopSound: {fileID: 2002292324}
+  dragStartSoundList:
+  - {fileID: 8300000, guid: 097e7f35c34aa1a47b44609a0f65a4b1, type: 3}
+  dragStopSoundList:
+  - {fileID: 8300000, guid: 07240424239189b4d8d1c3e33c4f9838, type: 3}
   maxHighPitchPercent: 20
   maxLowPitchPercent: 40
 --- !u!1 &8265823551771392408
@@ -271244,10 +271259,10 @@ GameObject:
   - component: {fileID: 5431424984780654169}
   - component: {fileID: 8514213917360902511}
   - component: {fileID: 8514213917360902512}
-  - component: {fileID: 8514213917360902513}
   - component: {fileID: 8514213917360902514}
   - component: {fileID: 8514213917360902517}
   - component: {fileID: 8514213917360902519}
+  - component: {fileID: 8514213917360902520}
   m_Layer: 0
   m_Name: CustomVRM
   m_TagString: Untagged
@@ -271445,47 +271460,6 @@ MonoBehaviour:
   - {fileID: 838252687}
   - {fileID: 4562921240047602740}
   inspectorEvent: 
---- !u!114 &8514213917360902513
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8514213917360902510}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69beb381e244f92449b8c4cf954630e9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_TrackedObjects:
-  - rid: 1195227472400220262
-  references:
-    version: 2
-    RefIds:
-    - rid: 1195227472400220262
-      type: {class: TrackedMonoBehaviourObject, ns: UnityEngine.Localization.PropertyVariants.TrackedObjects, asm: Unity.Localization}
-      data:
-        m_Target: {fileID: 8514213917360902512}
-        m_TrackedProperties:
-          items:
-          - rid: 1195227472400220263
-        m_UpdateType: 1
-        m_Changed:
-          m_PersistentCalls:
-            m_Calls: []
-    - rid: 1195227472400220263
-      type: {class: LocalizedStringProperty, ns: UnityEngine.Localization.PropertyVariants.TrackedProperties, asm: Unity.Localization}
-      data:
-        m_Localized:
-          m_TableReference:
-            m_TableCollectionName: 
-          m_TableEntryReference:
-            m_KeyId: 0
-            m_Key: 
-          m_FallbackState: 0
-          m_WaitForCompletion: 0
-          m_LocalVariables: []
-        m_PropertyPath: messages.Array.data[0].text
 --- !u!114 &8514213917360902514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -271785,6 +271759,44 @@ MonoBehaviour:
   EdgeThresholdUnityPixels: 420
   DrawBlockingDebug: 0
   DebugOverlayAlpha: 0
+--- !u!114 &8514213917360902520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8514213917360902510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 915611a81a9e3e649af91709792c70ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AvatarHideHandler
+  enableHiding: 1
+  animator: {fileID: 3413798298612318513}
+  hideLeftParam: HideLeft
+  hideRightParam: HideRight
+  hideLeftState: Hide Left
+  hideRightState: Hide Right
+  releaseIfBoolTrue:
+  - isBigScreen
+  - isBigScreenAlarm
+  - isWindowSit
+  - isSitting
+  - IsSleeping
+  - isCustomDancing
+  - isWaitingForDancing
+  windowOwnerBools:
+  - isBigScreen
+  - isBigScreenAlarm
+  - isWindowSit
+  edgeTriggerPx: 12
+  triggerWhenHipsPassEdge: 1
+  releaseDragPx: 90
+  maxWaitForHideState: 1.5
+  gripInset: -0.05
+  slideToEdgeTime: 0.12
+  returnInsideMargin: 0.6
+  targetCamera: {fileID: 0}
 --- !u!4 &8517994874832359280
 Transform:
   m_ObjectHideFlags: 0
@@ -285412,6 +285424,8 @@ MonoBehaviour:
     disableInBigScreen: 0
   - componentTypeName: AvatarLocomotionController
     disableInBigScreen: 0
+  - componentTypeName: AvatarHideHandler
+    disableInBigScreen: 0
 --- !u!114 &8924917334924735512
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -285983,6 +285997,44 @@ MonoBehaviour:
   EdgeThresholdUnityPixels: 420
   DrawBlockingDebug: 0
   DebugOverlayAlpha: 0
+--- !u!114 &8924917334924735521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2411184301990817844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 915611a81a9e3e649af91709792c70ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AvatarHideHandler
+  enableHiding: 1
+  animator: {fileID: 5823227879768727422}
+  hideLeftParam: HideLeft
+  hideRightParam: HideRight
+  hideLeftState: Hide Left
+  hideRightState: Hide Right
+  releaseIfBoolTrue:
+  - isBigScreen
+  - isBigScreenAlarm
+  - isWindowSit
+  - isSitting
+  - IsSleeping
+  - isCustomDancing
+  - isWaitingForDancing
+  windowOwnerBools:
+  - isBigScreen
+  - isBigScreenAlarm
+  - isWindowSit
+  edgeTriggerPx: 12
+  triggerWhenHipsPassEdge: 1
+  releaseDragPx: 90
+  maxWaitForHideState: 1.5
+  gripInset: -0.05
+  slideToEdgeTime: 0.12
+  returnInsideMargin: 0.6
+  targetCamera: {fileID: 0}
 --- !u!4 &8932384755772289895
 Transform:
   m_ObjectHideFlags: 0
