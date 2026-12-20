@@ -641,6 +641,8 @@ namespace CustomDancePlayer
 
             for (int i = entries.Count; i < uiPool.Count; i++)
                 uiPool[i].go.SetActive(false);
+
+            ListVersion++;
         }
 
         T FindChildByName<T>(Transform root, string name) where T : Component
@@ -984,6 +986,22 @@ namespace CustomDancePlayer
                 if (string.Equals(entries[i].id, title, StringComparison.OrdinalIgnoreCase))
                     return i;
             return -1;
+        }
+
+        public int ListVersion { get; private set; }
+
+        public int ListItemCount => Mathf.Min(entries.Count, uiPool.Count);
+
+        public Transform GetListItem(int index)
+        {
+            if (index < 0 || index >= ListItemCount || uiPool[index].go == null) return null;
+            return uiPool[index].go.transform;
+        }
+
+        public string GetListItemTitle(int index)
+        {
+            if (index < 0 || index >= ListItemCount) return null;
+            return entries[index].id;
         }
 
         bool IsModEnabled(string id)

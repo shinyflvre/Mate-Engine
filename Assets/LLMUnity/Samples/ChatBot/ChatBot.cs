@@ -34,6 +34,9 @@ namespace LLMUnitySamples
         [Header("LLM")]
         public LLMCharacter llmCharacter;
 
+        [Header("Cloud AI")]
+        [Min(2)] public int cloudHistoryMessages = 40;
+
         [Header("Input Settings")]
         public string inputPlaceholder = "Message me";
 
@@ -75,6 +78,8 @@ namespace LLMUnitySamples
         private Animator avatarAnimator;
         private Animator lastAvatarAnimator;
         private static readonly int isTalkingHash = Animator.StringToHash("isTalking");
+        private Coroutine cloudRoutine;
+        private bool started;
 
 
         void Start()
@@ -124,8 +129,34 @@ namespace LLMUnitySamples
             inputBubble.setInteractable(false);
 
             ShowLoadedMessages();
-            _ = llmCharacter.Warmup(WarmUpCallback);
+            started = true;
+            if (AIProviderConfig.IsCloud) WarmUpCallback();
+            else _ = llmCharacter.Warmup(WarmUpCallback);
             FindAvatarSmart();
+        }
+
+        public void OnProviderChanged()
+        {
+            if (!started) return;
+            if (cloudRoutine != null)
+            {
+                CloudLLMClient.CancelActive();
+            }
+            if (AIProviderConfig.IsCloud)
+            {
+                WarmUpCallback();
+                return;
+            }
+            if (llmCharacter.llm != null && llmCharacter.llm.started)
+            {
+                WarmUpCallback();
+                return;
+            }
+            warmUpDone = false;
+            blockInput = true;
+            inputBubble.setInteractable(false);
+            inputBubble.SetPlaceHolderText("Loading...");
+            _ = llmCharacter.Warmup(WarmUpCallback);
         }
 
         void FindAvatarSmart()
@@ -267,23 +298,89 @@ namespace LLMUnitySamples
                 streamAudioSource.Play();
             if (avatarAnimator != null) avatarAnimator.SetBool(isTalkingHash, true);
 
+            if (AIProviderConfig.IsCloud)
+            {
+                cloudRoutine = StartCoroutine(CloudChat(message, aiBubble));
+                inputBubble.SetText("");
+                return;
+            }
+
             Task chatTask = llmCharacter.Chat(
                 message,
                 (partial) => { aiBubble.SetText(partial); layoutDirty = true; },
-                () =>
-                {
-                    if (avatarAnimator != null) avatarAnimator.SetBool(isTalkingHash, false);
-
-                    aiBubble.SetText(aiBubble.GetText());
-                    layoutDirty = true;
-
-                    if (streamAudioSource != null && streamAudioSource.isPlaying)
-                        StartCoroutine(FadeOutStreamAudio());
-
-                    AllowInput();
-                }
+                () => FinishReply(aiBubble)
             );
             inputBubble.SetText("");
+        }
+
+        void FinishReply(Bubble aiBubble)
+        {
+            if (avatarAnimator != null) avatarAnimator.SetBool(isTalkingHash, false);
+
+            aiBubble.SetText(aiBubble.GetText());
+            layoutDirty = true;
+
+            if (streamAudioSource != null && streamAudioSource.isPlaying)
+                StartCoroutine(FadeOutStreamAudio());
+
+            AllowInput();
+        }
+
+        IEnumerator CloudChat(string message, Bubble aiBubble)
+        {
+            AIProviderType provider = AIProviderConfig.Current;
+            string systemPrompt = llmCharacter.chat.Count > 0 && llmCharacter.chat[0].role == "system" ? llmCharacter.chat[0].content : llmCharacter.prompt;
+            var history = BuildCloudHistory(message);
+            string reply = null;
+
+            yield return CloudLLMClient.StreamChat(
+                provider,
+                AIProviderConfig.GetApiKey(provider),
+                AIProviderConfig.GetModel(provider),
+                systemPrompt,
+                history,
+                partial => { aiBubble.SetText(partial); layoutDirty = true; },
+                final => reply = final,
+                error => { aiBubble.SetText(error); layoutDirty = true; }
+            );
+
+            if (!string.IsNullOrWhiteSpace(reply))
+            {
+                llmCharacter.AddPlayerMessage(message);
+                llmCharacter.AddAIMessage(reply);
+                SaveCloudHistory();
+            }
+            cloudRoutine = null;
+            FinishReply(aiBubble);
+        }
+
+        List<CloudChatMessage> BuildCloudHistory(string newMessage)
+        {
+            var result = new List<CloudChatMessage>();
+            var chat = llmCharacter.chat;
+            int start = Mathf.Max(1, chat.Count - cloudHistoryMessages);
+            if (start % 2 == 0) start++;
+            for (int i = start; i < chat.Count; i++)
+                result.Add(new CloudChatMessage(i % 2 == 1 ? "user" : "assistant", chat[i].content));
+            result.Add(new CloudChatMessage("user", newMessage));
+            return result;
+        }
+
+        void SaveCloudHistory()
+        {
+            if (string.IsNullOrEmpty(llmCharacter.save) || llmCharacter.chat.Count < 1) return;
+            try
+            {
+                string path = llmCharacter.GetJsonSavePath(llmCharacter.save);
+                string dir = System.IO.Path.GetDirectoryName(path);
+                if (!System.IO.Directory.Exists(dir)) System.IO.Directory.CreateDirectory(dir);
+                var wrapper = new ChatListWrapper { chat = llmCharacter.chat.GetRange(1, llmCharacter.chat.Count - 1) };
+                System.IO.File.WriteAllText(path, JsonUtility.ToJson(wrapper));
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[ChatBot] Could not save cloud chat history: " + e.Message);
+            }
         }
 
         private IEnumerator FadeOutStreamAudio(float duration = 0.5f)
@@ -315,7 +412,8 @@ namespace LLMUnitySamples
 
         public void CancelRequests()
         {
-            llmCharacter.CancelRequests();
+            if (cloudRoutine != null) CloudLLMClient.CancelActive();
+            else llmCharacter.CancelRequests();
             AllowInput();
         }
 

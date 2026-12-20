@@ -166,6 +166,13 @@ public class SaveLoadHandler : MonoBehaviour
 
         public string selectedModelPath = "";
         public int contextLength = 4096;
+        public int aiProvider = 0;
+        public string groqApiKey = "";
+        public string openAIApiKey = "";
+        public string claudeApiKey = "";
+        public string groqModel = "";
+        public string openAIModel = "";
+        public string claudeModel = "";
         public bool enableHusbandoMode = false;
         public bool enableAutoMemoryTrim = false;
 
