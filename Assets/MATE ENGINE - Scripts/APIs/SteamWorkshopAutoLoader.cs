@@ -8,6 +8,7 @@ using UnityEngine;
 using Steamworks;
 using Newtonsoft.Json;
 using System.IO.Compression;
+using MateEngine.Mmd;
 
 public class SteamWorkshopAutoLoader : MonoBehaviour
 {
@@ -86,11 +87,13 @@ public class SteamWorkshopAutoLoader : MonoBehaviour
         if (count > 0)
         {
             PublishedFileId_t[] tmp = new PublishedFileId_t[count];
-            SteamUGC.GetSubscribedItems(tmp, count);
-            subscribed.AddRange(tmp);
+            uint received = SteamUGC.GetSubscribedItems(tmp, count);
+            subscribed.AddRange(tmp.Take((int)received));
         }
 
-        var snapshot = new List<(PublishedFileId_t id, string installPath, bool needsUpdate)>();
+        // A partial response is not a list of unsubscriptions.
+        bool canClean = subscribed.Count == count && SteamUser.BLoggedOn();
+        var snapshot = new List<(PublishedFileId_t id, string installPath, bool needsUpdate, uint timestamp)>();
         for (int i = 0; i < subscribed.Count; i++)
         {
             var fileId = subscribed[i];
@@ -101,16 +104,17 @@ public class SteamWorkshopAutoLoader : MonoBehaviour
 
             bool installed = false;
             string installPath = null;
+            uint timestamp = 0;
             float timeout = 10f;
             while (timeout > 0f)
             {
-                installed = SteamUGC.GetItemInstallInfo(fileId, out ulong _, out installPath, 2048, out _);
+                installed = SteamUGC.GetItemInstallInfo(fileId, out ulong _, out installPath, 2048, out timestamp);
                 if (installed && !string.IsNullOrEmpty(installPath) && Directory.Exists(installPath)) break;
-                yield return new WaitForSeconds(0.1f);
+                yield return new WaitForSecondsRealtime(0.1f);
                 timeout -= 0.1f;
             }
             if (installed && !string.IsNullOrEmpty(installPath) && Directory.Exists(installPath))
-                snapshot.Add((fileId, installPath, needsUpdate));
+                snapshot.Add((fileId, installPath, needsUpdate, timestamp));
             yield return null;
         }
 
@@ -122,10 +126,17 @@ public class SteamWorkshopAutoLoader : MonoBehaviour
         var task = Task.Run(() =>
         {
             var res = new WorkResult();
-            var subscribedIds = new HashSet<ulong>(snapshot.Select(s => s.id.m_PublishedFileId));
+            // A subscribed item may still be downloading. Keep its last good copy.
+            var subscribedIds = new HashSet<ulong>(subscribed.Select(s => s.m_PublishedFileId));
 
-            bool modsCleaned = CleanupUnsubscribedWorkshopMods(subscribedIds, modsDir, tempCachePath, persistentPath);
-            bool avatarsCleaned = CleanupUnsubscribedWorkshopAvatars(subscribedIds, workshopDir, persistentPath);
+            bool modsCleaned = false, avatarsCleaned = false;
+            if (canClean)
+            {
+                modsCleaned = CleanupUnsubscribedWorkshopMods(subscribedIds, modsDir, tempCachePath, persistentPath);
+                avatarsCleaned = CleanupUnsubscribedWorkshopAvatars(subscribedIds, workshopDir, persistentPath);
+                modsCleaned |= MmdWorkshop.Prune(modsDir, subscribedIds);
+                avatarsCleaned |= MmdWorkshop.Prune(workshopDir, subscribedIds);
+            }
 
             var avatarEntries = ReadAvatarEntries(persistentPath);
             bool avatarChanged = false;
@@ -137,7 +148,29 @@ public class SteamWorkshopAutoLoader : MonoBehaviour
                 try { topFiles = Directory.GetFiles(item.installPath, "*", SearchOption.TopDirectoryOnly); } catch { }
 
                 string file = topFiles.FirstOrDefault(f => allowedExtensions.Contains(Path.GetExtension(f).ToLowerInvariant()));
-                if (string.IsNullOrEmpty(file)) continue;
+                if (string.IsNullOrEmpty(file))
+                {
+                    try
+                    {
+                        file = MmdWorkshop.FindSource(item.installPath);
+                        if (file == null) continue;
+                        bool pmx = MmdWorkshop.IsPmx(file);
+                        ulong id = item.id.m_PublishedFileId;
+                        bool changed = MmdWorkshop.Install(file, pmx ? workshopDir : modsDir, id, item.timestamp, out var target);
+                        if (pmx)
+                        {
+                            avatarChanged |= avatarEntries.RemoveAll(e => e.isSteamWorkshop && e.steamFileId == id &&
+                                !string.Equals(e.filePath, target, StringComparison.OrdinalIgnoreCase)) != 0;
+                            avatarChanged |= HandleAvatarFile(item.id, file, changed, avatarEntries, workshopDir, persistentPath, target);
+                        }
+                        else modsChanged |= changed;
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogWarning("[Workshop] Cannot import item " + item.id.m_PublishedFileId + ": " + ex.Message);
+                    }
+                    continue;
+                }
 
                 string ext = Path.GetExtension(file).ToLowerInvariant();
 
@@ -190,20 +223,21 @@ public class SteamWorkshopAutoLoader : MonoBehaviour
             hadChangesLastRun = res.AvatarsChanged || res.ModsChanged;
         }
 
+        else Debug.LogWarning("[Workshop] Refresh failed: " + task.Exception.GetBaseException().Message);
         isRefreshing = false;
         if (pendingRefresh) RefreshWorkshopItems();
     }
 
-    private bool HandleAvatarFile(PublishedFileId_t fileId, string sourcePath, bool needsUpdate, List<AvatarLibraryMenu.AvatarEntry> avatarEntries, string workshopDir, string persistentPath)
+    private bool HandleAvatarFile(PublishedFileId_t fileId, string sourcePath, bool needsUpdate, List<AvatarLibraryMenu.AvatarEntry> avatarEntries, string workshopDir, string persistentPath, string modelPath = null)
     {
         string baseName = Path.GetFileName(sourcePath);
-        string targetPath = Path.Combine(workshopDir, baseName);
+        string targetPath = modelPath ?? Path.Combine(workshopDir, baseName);
 
         var existingSamePath = avatarEntries.FirstOrDefault(e => e.filePath == targetPath);
-        if (existingSamePath != null && existingSamePath.steamFileId != fileId.m_PublishedFileId)
+        if (modelPath == null && existingSamePath != null && existingSamePath.steamFileId != fileId.m_PublishedFileId)
             targetPath = Path.Combine(workshopDir, $"{fileId.m_PublishedFileId}_{baseName}");
 
-        bool copiedModel = CopyFileIfNeeded(sourcePath, targetPath, needsUpdate);
+        bool copiedModel = modelPath != null ? needsUpdate : CopyFileIfNeeded(sourcePath, targetPath, needsUpdate);
 
         bool alreadyRegistered = avatarEntries.Any(e => e.filePath == targetPath);
 
@@ -234,12 +268,19 @@ public class SteamWorkshopAutoLoader : MonoBehaviour
             catch { }
         }
 
+        if (modelPath != null) format = "PMX";
         string thumbnailsFolder = Path.Combine(persistentPath, "Thumbnails");
         try { Directory.CreateDirectory(thumbnailsFolder); } catch { }
         string thumbFileName = Path.GetFileNameWithoutExtension(targetPath) + "_thumb.png";
         string thumbSourceA = Path.Combine(installDir, Path.GetFileNameWithoutExtension(sourcePath) + "_thumb.png");
         string thumbSourceB = Path.Combine(Path.GetDirectoryName(targetPath) ?? "", Path.GetFileNameWithoutExtension(targetPath) + "_thumb.png");
         string thumbSource = File.Exists(thumbSourceA) ? thumbSourceA : thumbSourceB;
+        if (modelPath != null)
+        {
+            thumbFileName = "MMD_" + fileId.m_PublishedFileId + "_thumb.png";
+            string preview = Path.Combine(installDir, MmdWorkshop.Preview);
+            if (File.Exists(preview)) thumbSource = preview;
+        }
 
         string thumbnailPath = "";
         if (File.Exists(thumbSource))
@@ -430,7 +471,8 @@ public class SteamWorkshopAutoLoader : MonoBehaviour
 
             if (isInsideWorkshop)
             {
-                try { if (File.Exists(fileFull)) File.Delete(fileFull); } catch { }
+                // PMX packages are removed by their file manifest below.
+                try { if (!MmdWorkshop.IsPmx(fileFull) && File.Exists(fileFull)) File.Delete(fileFull); } catch { }
                 try
                 {
                     if (!string.IsNullOrEmpty(thumbFull) && thumbFull.StartsWith(thumbsDir, StringComparison.OrdinalIgnoreCase) && File.Exists(thumbFull))
@@ -455,8 +497,9 @@ public class SteamWorkshopAutoLoader : MonoBehaviour
     {
         string path = Path.Combine(persistentPath, "avatars.json");
         if (!File.Exists(path)) return new List<AvatarLibraryMenu.AvatarEntry>();
-        try { return JsonConvert.DeserializeObject<List<AvatarLibraryMenu.AvatarEntry>>(File.ReadAllText(path)) ?? new List<AvatarLibraryMenu.AvatarEntry>(); }
-        catch { return new List<AvatarLibraryMenu.AvatarEntry>(); }
+        // Refuse to overwrite an unreadable library with a new list of subscriptions.
+        return JsonConvert.DeserializeObject<List<AvatarLibraryMenu.AvatarEntry>>(File.ReadAllText(path))
+            ?? throw new InvalidDataException("Unable to read avatars.json");
     }
 
     private void SaveAvatarEntries(List<AvatarLibraryMenu.AvatarEntry> entries, string persistentPath)
