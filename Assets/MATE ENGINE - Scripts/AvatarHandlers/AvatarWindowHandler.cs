@@ -139,6 +139,7 @@ public class AvatarWindowHandler : MonoBehaviour
     }
     void OnDisable()
     {
+        WindowCover = null;
         ClearSnapAndHide();
     }
 
@@ -359,7 +360,8 @@ public class AvatarWindowHandler : MonoBehaviour
         seatCalibrated = false;
         if (animator != null) { animator.SetBool("isWindowSit", false); animator.SetBool("isTaskbarSit", false); }
         SetTopMost(SaveLoadHandler.Instance != null ? SaveLoadHandler.Instance.data.isTopmost : true);
-        SetTargetQuadActive(false); SetOtherQuadsActive(0);
+        if (!WindowCover.HasValue) SetTargetQuadActive(false);
+        SetOtherQuadsActive(0);
         _guard = _latch = 0;
         activeOccluders.Clear();
     }
@@ -711,8 +713,40 @@ public class AvatarWindowHandler : MonoBehaviour
         for (int i = 1; i < 8; i++) { lmin = Vector3.Min(lmin, c[i]); lmax = Vector3.Max(lmax, c[i]); }
         return new Bounds((lmin + lmax) * 0.5f, lmax - lmin);
     }
+    internal Rect? WindowCover;
+    internal IntPtr PlayerHandle => unityHWND;
+    internal bool CanCoverAvatar => unityHWND != IntPtr.Zero && snappedHWND == IntPtr.Zero && targetCamera && _occluderSharedMat;
+
+    internal bool IsMoveCandidate(IntPtr handle, out RECT rect)
+    {
+        rect = default;
+        if (handle == unityHWND || IsSameProcessWindow(handle) || !IsWindowVisible(handle) ||
+            !GetWindowRect(handle, out rect) || IsWindowMaximized(handle)) return false;
+        long style = GetWindowLongPtr(handle, GWL_EXSTYLE).ToInt64();
+        if ((style & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT)) != 0) return false;
+        classNameBuffer.Clear();
+        GetClassName(handle, classNameBuffer, classNameBuffer.Capacity);
+        return !SBEq(classNameBuffer, "Shell_TrayWnd") && !SBEq(classNameBuffer, "Shell_SecondaryTrayWnd") &&
+               !IsLikelyUniWindowMascot(handle, classNameBuffer) && !IsEffectivelyTransparentWindow(handle, classNameBuffer) &&
+               IsSitEligibleWindow(handle, rect, classNameBuffer);
+    }
+
     void UpdateOccluderQuadsFrameSync()
     {
+        if (WindowCover.HasValue && CanCoverAvatar && GetUnityClientRect(out RECT area))
+        {
+            var client = Rect.MinMaxRect(area.Left, area.Top, area.Right, area.Bottom);
+            var overlap = Intersect(WindowCover.Value, client);
+            bool visible = overlap.width > 0 && overlap.height > 0;
+            if (visible)
+            {
+                EnsureTargetQuad();
+                UpdateQuadLocalFast(overlap, client, othersQuadZOffset, targetMesh, targetQuadGO, verts4);
+            }
+            SetTargetQuadActive(visible);
+            SetOtherQuadsActive(0);
+            return;
+        }
         if (_occluderSharedMat == null || targetCamera == null || snappedHWND == IntPtr.Zero) { SetTargetQuadActive(false); SetOtherQuadsActive(0); return; }
         if (!_haveUnityCli && !GetUnityClientRect(out _lastUnityCli)) { SetTargetQuadActive(false); SetOtherQuadsActive(0); return; }
 
@@ -873,7 +907,7 @@ public class AvatarWindowHandler : MonoBehaviour
         return new Rect(xMin, yMin, xMax - xMin, yMax - yMin);
     }
     Vector2 GetUnityWindowPosition() { GetWindowRect(unityHWND, out RECT r); return new Vector2(r.Left, r.Top); }
-    bool GetUnityClientRect(out RECT r)
+    internal bool GetUnityClientRect(out RECT r)
     {
         r = new RECT();
         if (!GetClientRect(unityHWND, out RECT client)) return false;

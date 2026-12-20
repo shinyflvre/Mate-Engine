@@ -12,6 +12,7 @@ public class SettingsHandlerToggles : MonoBehaviour
     public Toggle bloomToggle;
     public Toggle dayNightToggle;
     public Toggle enableWindowSittingToggle;
+    public Toggle enableWindowMoveToggle;
     public Toggle enableDiscordRPCToggle;
     public Toggle enableHandHoldingToggle;
     public Toggle ambientOcclusionToggle;
@@ -47,6 +48,7 @@ public class SettingsHandlerToggles : MonoBehaviour
         bloomToggle?.onValueChanged.AddListener(OnBloomChanged);
         dayNightToggle?.onValueChanged.AddListener(OnDayNightChanged);
         enableWindowSittingToggle?.onValueChanged.AddListener(OnEnableWindowSittingChanged);
+        enableWindowMoveToggle?.onValueChanged.AddListener(OnEnableWindowMoveChanged);
         enableDiscordRPCToggle?.onValueChanged.AddListener(OnEnableDiscordRPCChanged);
         enableHandHoldingToggle?.onValueChanged.AddListener(OnEnableHandHoldingChanged);
         ambientOcclusionToggle?.onValueChanged.AddListener(OnAmbientOcclusionChanged);
@@ -72,6 +74,7 @@ public class SettingsHandlerToggles : MonoBehaviour
     private void OnBloomChanged(bool v) { SaveLoadHandler.Instance.data.bloom = v; ApplySettings(); Save(); }
     private void OnDayNightChanged(bool v) { SaveLoadHandler.Instance.data.dayNight = v; ApplySettings(); Save(); }
     private void OnEnableWindowSittingChanged(bool v) { SaveLoadHandler.Instance.data.enableWindowSitting = v; ApplySettings(); if (!v) { var handlers = FindObjectsByType<AvatarWindowHandler>(FindObjectsInactive.Include, FindObjectsSortMode.None); foreach (var handler in handlers) handler.ForceExitWindowSitting(); } Save(); }
+    private void OnEnableWindowMoveChanged(bool v) { SaveLoadHandler.Instance.data.enableWindowMove = v; ApplySettings(); Save(); }
     private void OnEnableDiscordRPCChanged(bool v) { SaveLoadHandler.Instance.data.enableDiscordRPC = v; ApplySettings(); Save(); }
     private void OnEnableHandHoldingChanged(bool v) { SaveLoadHandler.Instance.data.enableHandHolding = v; ApplySettings(); Save(); }
     private void OnAmbientOcclusionChanged(bool v) { SaveLoadHandler.Instance.data.ambientOcclusion = v; ApplySettings(); Save(); }
@@ -117,6 +120,7 @@ public class SettingsHandlerToggles : MonoBehaviour
         bloomToggle?.SetIsOnWithoutNotify(data.bloom);
         dayNightToggle?.SetIsOnWithoutNotify(data.dayNight);
         enableWindowSittingToggle?.SetIsOnWithoutNotify(data.enableWindowSitting);
+        enableWindowMoveToggle?.SetIsOnWithoutNotify(data.enableWindowMove);
         enableDiscordRPCToggle?.SetIsOnWithoutNotify(data.enableDiscordRPC);
         enableHandHoldingToggle?.SetIsOnWithoutNotify(data.enableHandHolding);
         ambientOcclusionToggle?.SetIsOnWithoutNotify(data.ambientOcclusion);
@@ -166,6 +170,9 @@ public class SettingsHandlerToggles : MonoBehaviour
         if (uniWindowController != null)
             uniWindowController.isTopmost = data.isTopmost;
 
+        foreach (var windowMove in FindObjectsByType<AvatarWindowMoveController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            windowMove.enableWindowMove = data.enableWindowMove;
+
         // Food
         foreach (var c in Resources.FindObjectsOfTypeAll<AvatarFoodController>())
             c.SetFeatureEnabled(SaveLoadHandler.Instance.data.enableFeedSystem);
@@ -201,6 +208,7 @@ public class SettingsHandlerToggles : MonoBehaviour
         bloomToggle?.SetIsOnWithoutNotify(false);
         dayNightToggle?.SetIsOnWithoutNotify(true);
         enableWindowSittingToggle?.SetIsOnWithoutNotify(false);
+        enableWindowMoveToggle?.SetIsOnWithoutNotify(true);
         enableDiscordRPCToggle?.SetIsOnWithoutNotify(true);
         enableHandHoldingToggle?.SetIsOnWithoutNotify(true);
         ambientOcclusionToggle?.SetIsOnWithoutNotify(false);
@@ -224,6 +232,7 @@ public class SettingsHandlerToggles : MonoBehaviour
         data.bloom = false;
         data.dayNight = true;
         data.enableWindowSitting = false;
+        data.enableWindowMove = true;
         data.enableDiscordRPC = true;
         data.enableHandHolding = true;
         data.ambientOcclusion = false;
