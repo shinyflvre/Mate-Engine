@@ -38,6 +38,8 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
     const float PeekOffset = .178f;
     const float PalmDepth = .016f;
     const float ContactStart = .88f, ContactEnd = 1.53f;
+    static readonly int ThreadInfoSize = Marshal.SizeOf<ThreadInfo>();
+    static readonly int RectSize = Marshal.SizeOf<RECT>();
 
     static readonly int Left = Animator.StringToHash("WindowPeekLeft");
     static readonly int Right = Animator.StringToHash("WindowPeekRight");
@@ -104,7 +106,7 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
         bool held = Down(1);
         float now = Time.unscaledTime;
         if (phase == Phase.Waiting && (!held || now < nextAllowed)) return;
-        var info = new ThreadInfo { size = Marshal.SizeOf<ThreadInfo>() };
+        var info = new ThreadInfo { size = ThreadInfoSize };
         if (!GetGUIThreadInfo(0, ref info) || (info.flags & MenuFlags) != 0) { End(); return; }
         bool moving = (info.flags & Moving) != 0;
         if (phase == Phase.Waiting && !moving) return;
@@ -116,6 +118,7 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
             if (foreground == IntPtr.Zero || info.moveSize != foreground || !windows.IsMoveCandidate(foreground, out initial)) return;
             target = foreground;
             GetWindowThreadProcessId(target, out targetPid);
+            frame = VisibleFrame(target, initial);
             moved = false;
             phase = Phase.Drag;
         }
@@ -123,20 +126,25 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
             !GetWindowRect(target, out RECT current) || !SameSize(initial, current) ||
             !IsWindowVisible(target) || IsIconic(target) || IsZoomed(target)) { End(); return; }
 
-        Rect visible = VisibleFrame(target, current);
         if (phase == Phase.Drag)
         {
             if (moving && info.moveSize != target) { End(); return; }
-            if (Math.Abs(current.Left - initial.Left) > 4 || Math.Abs(current.Top - initial.Top) > 4) moved = true;
+            if (moving && held) Kirurobo.UniWindowController.PassThroughThisFrame();
+            if (!moved && (Math.Abs(current.Left - initial.Left) > 4 || Math.Abs(current.Top - initial.Top) > 4)) moved = true;
             if (!moved && !held && !moving) { End(); return; }
             if (!moved) return;
+            if (held || moving)
+            {
+                windows.WindowCover = OffsetFrame(initial, current);
+                return;
+            }
             if (!Measure(out RECT client)) { End(); return; }
+            Rect visible = VisibleFrame(target, current);
             Vector3 chest = windows.targetCamera.WorldToViewportPoint(torso.position);
             bool covered = visible.Contains(new Vector2(client.Left + chest.x * (client.Right - client.Left),
                                                        client.Bottom - chest.y * (client.Bottom - client.Top)));
-            windows.WindowCover = visible;
-            if (held || moving) return;
             if (!covered || !Plan(current, visible)) { End(); return; }
+            windows.WindowCover = visible;
             phase = Phase.Released;
             phaseTime = now;
             return;
@@ -146,7 +154,7 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
             !Measure(out _) || !GetWindowRect(windows.PlayerHandle, out RECT player) || !SameSize(self, player) ||
             player.Left != expectedPlayer.x || player.Top != expectedPlayer.y)
         { End(); return; }
-        windows.WindowCover = visible;
+        windows.WindowCover = OffsetFrame(dropped, current);
         if (phase == Phase.Released)
         {
             if (now - phaseTime < releaseDelay) return;
@@ -294,9 +302,14 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
     static bool Down(int key) => GetAsyncKeyState(key) < 0;
     static bool SameSize(RECT a, RECT b) => a.Right - a.Left == b.Right - b.Left && a.Bottom - a.Top == b.Bottom - b.Top;
 
+    Rect OffsetFrame(RECT origin, RECT current)
+    {
+        return new Rect(frame.x + (current.Left - origin.Left), frame.y + (current.Top - origin.Top), frame.width, frame.height);
+    }
+
     static Rect VisibleFrame(IntPtr hwnd, RECT raw)
     {
-        if (DwmGetWindowAttribute(hwnd, 9, out RECT r, Marshal.SizeOf<RECT>()) == 0 &&
+        if (DwmGetWindowAttribute(hwnd, 9, out RECT r, RectSize) == 0 &&
             r.Left >= raw.Left && r.Top >= raw.Top && r.Right <= raw.Right && r.Bottom <= raw.Bottom &&
             r.Right > r.Left && r.Bottom > r.Top) raw = r;
         return Rect.MinMaxRect(raw.Left, raw.Top, raw.Right, raw.Bottom);

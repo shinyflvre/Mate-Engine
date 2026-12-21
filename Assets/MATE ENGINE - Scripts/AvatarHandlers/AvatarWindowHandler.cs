@@ -177,22 +177,28 @@ public class AvatarWindowHandler : MonoBehaviour
         }
 
         if (unityHWND == IntPtr.Zero || animator == null || controller == null) return;
-        if (!SaveLoadHandler.Instance.data.enableWindowSitting) { ClearSnapAndHide(); return; }
+        if (!SaveLoadHandler.Instance.data.enableWindowSitting)
+        {
+            if (snappedHWND != IntPtr.Zero || wasSitting) ClearSnapAndHide();
+            wasDragging = false;
+            return;
+        }
         if (IsSitBlocked()) { if (snappedHWND != IntPtr.Zero) ClearSnapAndHide(); return; }
 
         bool isWindowSitNow = animator.GetBool("isWindowSit");
         if (isWindowSitNow && !wasSitting) animator.SetFloat(windowSitIndexParam, UnityEngine.Random.Range(0, totalWindowSitAnimations));
         wasSitting = isWindowSitNow;
 
-        float enumHz = (controller.isDragging || snappedHWND != IntPtr.Zero) ? Mathf.Max(1f, windowEnumFPS) : Mathf.Max(1f, windowEnumIdleFPS);
-        if (Time.unscaledTime >= _nextEnumTime)
+        bool startingDrag = controller.isDragging && !wasDragging;
+        if (startingDrag || ((controller.isDragging || snappedHWND != IntPtr.Zero) && Time.unscaledTime >= _nextEnumTime))
         {
             UpdateCachedWindows();
             if (snappedHWND != IntPtr.Zero) RebuildActiveOccluders();
-            _nextEnumTime = Time.unscaledTime + 1f / enumHz;
+            float enumHz = snappedHWND != IntPtr.Zero || _canSitHold ? windowEnumFPS : windowEnumIdleFPS;
+            _nextEnumTime = Time.unscaledTime + 1f / Mathf.Max(1f, enumHz);
         }
 
-        if (controller.isDragging && !wasDragging)
+        if (startingDrag)
         {
             Kirurobo.WinApi.POINT cp;
             if (Kirurobo.WinApi.GetCursorPos(out cp))
@@ -241,7 +247,7 @@ public class AvatarWindowHandler : MonoBehaviour
             else FollowSnapped(true);
         }
         else if (!controller.isDragging && snappedHWND != IntPtr.Zero) FollowSnapped(false);
-        if (animator.GetBool("isBigScreenAlarm"))
+        if ((isWindowSitNow || snappedHWND != IntPtr.Zero) && animator.GetBool("isBigScreenAlarm"))
         {
             if (isWindowSitNow) animator.SetBool("isWindowSit", false);
             ClearSnapAndHide();
@@ -357,6 +363,7 @@ public class AvatarWindowHandler : MonoBehaviour
         if (controller != null && controller.isDragging) _recentUnsnap = true;
         if (fromUnsnap) _unsnapCooldownUntil = Time.unscaledTime + Mathf.Max(0f, unsnapCooldownSeconds);
         snappedHWND = IntPtr.Zero;
+        wasSitting = false;
         seatCalibrated = false;
         if (animator != null) { animator.SetBool("isWindowSit", false); animator.SetBool("isTaskbarSit", false); }
         SetTopMost(SaveLoadHandler.Instance != null ? SaveLoadHandler.Instance.data.isTopmost : true);
@@ -714,6 +721,10 @@ public class AvatarWindowHandler : MonoBehaviour
         return new Bounds((lmin + lmax) * 0.5f, lmax - lmin);
     }
     internal Rect? WindowCover;
+    bool coverDrawn;
+    Rect lastCoverOverlap, lastCoverClient, lastCoverViewport;
+    Matrix4x4 lastCoverProjection;
+    float lastCoverDepth;
     internal IntPtr PlayerHandle => unityHWND;
     internal bool CanCoverAvatar => unityHWND != IntPtr.Zero && snappedHWND == IntPtr.Zero && targetCamera && _occluderSharedMat;
 
@@ -740,13 +751,27 @@ public class AvatarWindowHandler : MonoBehaviour
             bool visible = overlap.width > 0 && overlap.height > 0;
             if (visible)
             {
-                EnsureTargetQuad();
-                UpdateQuadLocalFast(overlap, client, othersQuadZOffset, targetMesh, targetQuadGO, verts4);
+                var projection = targetCamera.projectionMatrix;
+                var viewport = targetCamera.pixelRect;
+                float depth = targetCamera.nearClipPlane + othersQuadZOffset;
+                if (!coverDrawn || overlap != lastCoverOverlap || client != lastCoverClient ||
+                    depth != lastCoverDepth || viewport != lastCoverViewport || projection != lastCoverProjection)
+                {
+                    EnsureTargetQuad();
+                    UpdateQuadLocalFast(overlap, client, othersQuadZOffset, targetMesh, verts4);
+                    lastCoverOverlap = overlap;
+                    lastCoverClient = client;
+                    lastCoverProjection = projection;
+                    lastCoverViewport = viewport;
+                    lastCoverDepth = depth;
+                }
             }
+            coverDrawn = visible;
             SetTargetQuadActive(visible);
             SetOtherQuadsActive(0);
             return;
         }
+        coverDrawn = false;
         if (_occluderSharedMat == null || targetCamera == null || snappedHWND == IntPtr.Zero) { SetTargetQuadActive(false); SetOtherQuadsActive(0); return; }
         if (!_haveUnityCli && !GetUnityClientRect(out _lastUnityCli)) { SetTargetQuadActive(false); SetOtherQuadsActive(0); return; }
 
@@ -760,7 +785,7 @@ public class AvatarWindowHandler : MonoBehaviour
             {
                 EnsureTargetQuad();
                 float z = autoScaleTargetZ ? GetAutoTargetZ() : targetQuadZOffset;
-                UpdateQuadLocalFast(tInter, unityClient, z, targetMesh, targetQuadGO, verts4);
+                UpdateQuadLocalFast(tInter, unityClient, z, targetMesh, verts4);
                 SetTargetQuadActive(true);
             }
             else SetTargetQuadActive(false);
@@ -775,7 +800,7 @@ public class AvatarWindowHandler : MonoBehaviour
             Rect inter = Intersect(new Rect(wrct.Left, wrct.Top, wrct.Right - wrct.Left, wrct.Bottom - wrct.Top), unityClient);
             if (inter.width <= 0 || inter.height <= 0) continue;
             EnsureOtherQuad(outCount);
-            UpdateQuadLocalFast(inter, unityClient, othersQuadZOffset, otherMeshes[outCount], otherQuadGOs[outCount], verts4Other);
+            UpdateQuadLocalFast(inter, unityClient, othersQuadZOffset, otherMeshes[outCount], verts4Other);
             outCount++;
         }
         SetOtherQuadsActive(outCount);
@@ -871,7 +896,7 @@ public class AvatarWindowHandler : MonoBehaviour
         }
         return false;
     }
-    void UpdateQuadLocalFast(Rect desktopRect, Rect unityDesktopRect, float zOffset, Mesh mesh, GameObject go, Vector3[] buffer)
+    void UpdateQuadLocalFast(Rect desktopRect, Rect unityDesktopRect, float zOffset, Mesh mesh, Vector3[] buffer)
     {
         float clientW = Mathf.Max(1f, unityDesktopRect.width);
         float clientH = Mathf.Max(1f, unityDesktopRect.height);
@@ -893,9 +918,6 @@ public class AvatarWindowHandler : MonoBehaviour
         buffer[3] = targetCamera.transform.InverseTransformPoint(brW);
 
         mesh.vertices = buffer;
-        go.transform.localPosition = Vector3.zero;
-        go.transform.localRotation = Quaternion.identity;
-        go.transform.localScale = Vector3.one;
     }
     static Rect Intersect(Rect a, Rect b)
     {
