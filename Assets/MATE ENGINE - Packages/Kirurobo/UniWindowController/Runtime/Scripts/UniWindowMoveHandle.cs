@@ -27,7 +27,10 @@ namespace Kirurobo
 
         private Animator _avatarAnimator;
         private bool _hasSitParam;
+        private bool _hasHideParams;
         private static readonly int IsWindowSitHash = Animator.StringToHash("isWindowSit");
+        private static readonly int HideLeftHash = Animator.StringToHash("HideLeft");
+        private static readonly int HideRightHash = Animator.StringToHash("HideRight");
 
         private Vector2 _dragTarget;
         private Vector2 _dragVel;
@@ -88,13 +91,24 @@ namespace Kirurobo
             bool lockY = _avatarAnimator && _hasSitParam && _avatarAnimator.GetBool(IsWindowSitHash);
             Vector2 next = _uniwinc.cursorPosition + _grabOffset;
             if (lockY) next.y = _uniwinc.windowPosition.y;
+            if (IsHideLocked()) next.x = _uniwinc.windowPosition.x;
             _dragTarget = next;
+        }
+
+        private bool IsHideLocked()
+        {
+            return _avatarAnimator && _hasHideParams && (_avatarAnimator.GetBool(HideLeftHash) || _avatarAnimator.GetBool(HideRightHash));
         }
 
         void Update()
         {
             if (!_uniwinc) return;
             if (!_isDragging) return;
+            if (IsHideLocked())
+            {
+                _dragTarget.x = _uniwinc.windowPosition.x;
+                _dragVel.x = 0f;
+            }
             float t = Mathf.Clamp01(dragSmooth * 0.01f) * MaxSmoothTime;
             if (t <= 0f) _uniwinc.windowPosition = _dragTarget;
             else _uniwinc.windowPosition = Vector2.SmoothDamp(_uniwinc.windowPosition, _dragTarget, ref _dragVel, t);
@@ -123,6 +137,7 @@ namespace Kirurobo
             }
             _avatarAnimator = best;
             _hasSitParam = _avatarAnimator && HasParam(_avatarAnimator, IsWindowSitHash);
+            _hasHideParams = _avatarAnimator && HasParam(_avatarAnimator, HideLeftHash) && HasParam(_avatarAnimator, HideRightHash);
         }
 
         private static bool HasParam(Animator a, int hash)

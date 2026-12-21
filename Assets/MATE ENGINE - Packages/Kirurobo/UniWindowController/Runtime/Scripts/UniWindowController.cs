@@ -89,6 +89,12 @@ namespace Kirurobo
         /// </summary>
         public static UniWindowController current => _current ? _current : FindOrCreateInstance();
         private static UniWindowController _current;
+        private static int passThroughFrame = -1;
+
+        public static void PassThroughThisFrame()
+        {
+            passThroughFrame = Time.frameCount;
+        }
 
         /// <summary>
         /// Low level class
@@ -694,6 +700,11 @@ namespace Kirurobo
         /// </summary>
         private void HitTestByOpaquePixel()
         {
+            if (passThroughFrame == Time.frameCount && _isTransparent && isHitTestEnabled)
+            {
+                onObject = false;
+                return;
+            }
             Vector2 mousePos = GetClientCursorPosition();
 
             // マウス座標を調べる
