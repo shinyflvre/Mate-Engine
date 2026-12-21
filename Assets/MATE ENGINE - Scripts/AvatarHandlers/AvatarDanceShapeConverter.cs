@@ -89,7 +89,7 @@ namespace CustomDancePlayer
             if (clip != boundClip) EnsureGraph(clip);
             if (!clipPlayable.IsValid()) return;
 
-            double t = dancePlayer.GetPlaybackTime();
+            double t = dancePlayer.GetMotionTime();
             clipPlayable.SetTime(t);
             graph.Evaluate(0);
 

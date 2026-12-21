@@ -19,7 +19,8 @@ namespace MateEngine.Mmd
         readonly List<Part> anchors = new List<Part>();
         readonly List<Part> contacts = new List<Part>();
         readonly List<Part> skirt = new List<Part>();
-        Transform leftThigh, rightThigh;
+        Transform leftThigh, rightThigh, head;
+        Quaternion lastHead;
         Vector3 leftHip, rightHip;
         float thighLength;
         bool dirty = true;
@@ -33,7 +34,10 @@ namespace MateEngine.Mmd
             public int mode, order, groupBit, mask;
             public float radius;
             public Vector3 offset, targetPosition, lastPosition, position, displayPosition;
-            public Vector3 bind, outward;
+            public Vector3 bind, outward, restPosition;
+            public bool followsHead, fixedLength;
+            public Vector3 previousCenter;
+            public Quaternion previousOrientation;
             public Quaternion rotation, targetRotation, lastRotation, orientation, displayRotation, filteredRotation;
             public List<Part> obstacles;
         }
@@ -64,6 +68,8 @@ namespace MateEngine.Mmd
             SceneManager.MoveGameObjectToScene(container, world);
             var order = new int[rig.Order.Length];
             for (int i = 0; i < order.Length; ++i) order[rig.Order[i]] = i;
+            var animator = rig.GetComponent<Animator>();
+            if (animator && animator.isHuman) head = animator.GetBoneTransform(HumanBodyBones.Head);
             var assets = GetComponent<MmdAssets>();
             bodies = new Part[data.Bodies.Length];
             for (int i = 0; i < bodies.Length; ++i)
@@ -108,6 +114,8 @@ namespace MateEngine.Mmd
                 if (def.Bone < 0) continue;
                 p.bone = rig.Bones[def.Bone];
                 p.order = order[def.Bone];
+                p.restPosition = rig.RestPositions[def.Bone];
+                p.followsHead = head && p.bone != head && p.bone.IsChildOf(head);
                 p.offset -= rig.BindPositions[def.Bone];
                 if (!rb.isKinematic) driven.Add(p);
             }
@@ -232,6 +240,16 @@ namespace MateEngine.Mmd
             var a = bodies[def.A].body;
             var b = bodies[def.B].body;
             if (a.isKinematic && b.isKinematic) return;
+            if (def.LinearMax.sqrMagnitude + def.LinearMin.sqrMagnitude < 1e-10f)
+            {
+                var x = bodies[def.A];
+                var y = bodies[def.B];
+                if (x.bone && y.bone)
+                {
+                    if (y.bone.parent == x.bone) y.fixedLength = true;
+                    if (x.bone.parent == y.bone) x.fixedLength = true;
+                }
+            }
             // Put the joint on the dynamic body and express both anchors in bind space.
             bool reverse = b.isKinematic;
             if (reverse) (a,b) = (b,a);
@@ -306,22 +324,44 @@ namespace MateEngine.Mmd
 
         void OnEnable() => ResetPose();
 
+        static bool Valid(Vector3 v) => v.sqrMagnitude < 1e8f;
+
+        static bool Valid(Quaternion q) => Mathf.Abs(Quaternion.Dot(q, q) - 1f) < .01f;
+
         void LateUpdate()
         {
             if (bodies == null || !simulation.IsValid()) return;
+            Vector3 scale = transform.lossyScale;
+            if (!Valid(scale) || Mathf.Abs(scale.x) < .00001f || Mathf.Abs(scale.y) < .00001f || Mathf.Abs(scale.z) < .00001f)
+            {
+                dirty = true;
+                return;
+            }
             Quaternion inv = Quaternion.Inverse(transform.rotation);
+            Quaternion headFrame = head ? inv * head.rotation : Quaternion.identity;
+            if (!Valid(headFrame)) { dirty = true; return; }
+            if (Mathf.Abs(Quaternion.Dot(lastHead, headFrame)) < .57f) dirty = true;
             float dt = Time.unscaledDeltaTime;
             if (dt > .18f) dirty = true;
-            foreach (var p in bodies)
+            foreach (var p in anchors)
             {
-                if (!p.bone || (!dirty && !p.body.isKinematic)) continue;
+                if (!p.bone) continue;
                 Quaternion r = inv * p.bone.rotation;
                 p.targetPosition = transform.InverseTransformPoint(p.bone.position) + r * p.offset;
                 p.targetRotation = r * p.rotation;
-                if (p.body.isKinematic && (p.body.position - p.targetPosition).sqrMagnitude > .45f) dirty = true;
+                if (!Valid(p.targetPosition) || !Valid(p.targetRotation)) { dirty = true; return; }
+                if ((p.body.position - p.targetPosition).sqrMagnitude > .25f) dirty = true;
             }
             if (dirty)
             {
+                var rebase = headFrame * Quaternion.Inverse(Valid(lastHead) ? lastHead : headFrame);
+                foreach (var p in driven)
+                {
+                    if (!p.bone) continue;
+                    if (p.mode == 1 || p.followsHead) p.bone.localPosition = p.restPosition;
+                    if (p.followsHead)
+                        p.bone.rotation = transform.rotation * (Valid(p.displayRotation) ? rebase * p.displayRotation : headFrame);
+                }
                 foreach (var p in bodies)
                 {
                     if (p.bone)
@@ -330,13 +370,15 @@ namespace MateEngine.Mmd
                         p.targetPosition = transform.InverseTransformPoint(p.bone.position) + r * p.offset;
                         p.targetRotation = r * p.rotation;
                     }
-                    p.body.position = p.targetPosition;
-                    p.body.rotation = p.targetRotation;
+                    if (!Valid(p.targetPosition) || !Valid(p.targetRotation)) return;
+                    p.previousCenter = p.body.position = p.targetPosition;
+                    p.previousOrientation = p.body.rotation = p.targetRotation;
                     p.lastPosition = p.targetPosition;
                     p.lastRotation = p.targetRotation;
                     if (p.bone)
                     {
-                        p.filteredRotation = p.displayRotation = p.bone.localRotation;
+                        p.filteredRotation = p.displayRotation = p.followsHead
+                            ? inv * p.bone.rotation : p.bone.localRotation;
                         p.displayPosition = p.bone.localPosition;
                     }
                     if (p.body.isKinematic) continue;
@@ -348,7 +390,9 @@ namespace MateEngine.Mmd
                 // Continue through display and skirt correction when seeking or pausing.
                 dt = 0f;
             }
-            remainder += Mathf.Min(dt, Step * 10);
+            lastHead = headFrame;
+            dt = Mathf.Clamp(dt, 0f, Step * 10);
+            remainder += dt;
             int steps = dt > 0f ? (int)(remainder / Step) : 0;
             remainder -= steps * Step;
             for (int n = steps; n > 0; --n)
@@ -362,6 +406,14 @@ namespace MateEngine.Mmd
                     p.body.MoveRotation(p.orientation);
                 }
                 ResolveContacts();
+                if (n == 1)
+                {
+                    foreach (var p in driven)
+                    {
+                        p.previousOrientation = p.body.rotation;
+                        if (p.mode == 1 && !p.followsHead && !p.fixedLength) p.previousCenter = p.body.position;
+                    }
+                }
                 simulation.Simulate(Step);
             }
             foreach (var p in anchors)
@@ -369,12 +421,39 @@ namespace MateEngine.Mmd
                 p.lastPosition = p.targetPosition;
                 p.lastRotation = p.targetRotation;
             }
+            Quaternion headInv = Quaternion.Inverse(headFrame);
+            float phase = Mathf.Clamp01(remainder / Step);
+            float response = 1f - Mathf.Exp(-78f * dt);
             foreach (var p in driven)
             {
                 if (!p.bone) continue;
-                var r = p.body.rotation * Quaternion.Inverse(p.rotation);
-                if (p.mode == 1)
-                    p.bone.position = transform.TransformPoint(p.body.position - r * p.offset);
+                var r = Quaternion.Slerp(p.previousOrientation, p.body.rotation, phase) * Quaternion.Inverse(p.rotation);
+                if (!Valid(r) || !Valid(p.body.position))
+                {
+                    dirty = true;
+                    continue;
+                }
+                if (p.followsHead)
+                {
+                    var relative = headInv * r;
+                    float weight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.12f, .76f, Mathf.Abs(relative.w)));
+                    var target = Quaternion.Slerp(headFrame, r, weight);
+                    p.filteredRotation = Quaternion.Slerp(p.filteredRotation, target, response);
+                    var next = Quaternion.Slerp(p.displayRotation, p.filteredRotation, response);
+                    p.displayRotation = Quaternion.RotateTowards(p.displayRotation, next, 410f * dt);
+                    p.bone.SetLocalPositionAndRotation(p.restPosition,
+                        Quaternion.Inverse(p.bone.parent.rotation) * (transform.rotation * p.displayRotation));
+                    continue;
+                }
+                if (p.mode == 1 && p.fixedLength) p.bone.localPosition = p.restPosition;
+                else if (p.mode == 1)
+                {
+                    var center = Vector3.Lerp(p.previousCenter, p.body.position, phase);
+                    var local = p.bone.parent.InverseTransformPoint(transform.TransformPoint(center - r * p.offset));
+                    var delta = local - p.restPosition;
+                    float limit = Mathf.Clamp(.25f * p.restPosition.magnitude, .008f, .06f);
+                    p.bone.localPosition = p.restPosition + Vector3.ClampMagnitude(delta, limit);
+                }
                 p.bone.rotation = transform.rotation * r;
             }
             // Filter in parent space, so the character's own animation stays
@@ -382,7 +461,7 @@ namespace MateEngine.Mmd
             float blend = 1f - Mathf.Exp(-55f * dt);
             foreach (var p in driven)
             {
-                if (!p.bone) continue;
+                if (!p.bone || p.followsHead) continue;
                 p.filteredRotation = Quaternion.Slerp(p.filteredRotation, p.bone.localRotation, blend);
                 var target = Quaternion.Slerp(p.displayRotation, p.filteredRotation, blend);
                 p.displayRotation = Quaternion.RotateTowards(p.displayRotation, target, 460f * dt);

@@ -36,7 +36,7 @@ namespace MateEngine.Mmd
         void LateUpdate()
         {
             if (driver != null && owner && owner.isActiveAndEnabled && owner.IsPlaying)
-                driver.Sample(owner.GetPlaybackTime());
+                driver.Sample(owner.GetMotionTime());
         }
     }
 }

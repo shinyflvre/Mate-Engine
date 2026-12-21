@@ -108,6 +108,8 @@ namespace CustomDancePlayer
         float clockOffset;
         bool scrubbing;
         float? seekPreview;
+        double motionStamp = -1;
+        float motionTime;
         bool audioStarted;
         bool CanSeek => isPlaying && currentTotalSeconds > 0f && !holdDuringTransition && !guardActive;
         bool HasAudio => audioSource != null && audioSource.clip != null;
@@ -289,7 +291,7 @@ namespace CustomDancePlayer
             if (CanSeek)
             {
                 if (HasAudio && audioSource.isPlaying) audioStarted = true;
-                SampleDance(elapsed);
+                SampleDance(GetMotionTime());
                 if (!(enableSync && isLeader) && AtEnd(elapsed, 0.05f)) TryAutoNext();
             }
 
@@ -336,6 +338,8 @@ namespace CustomDancePlayer
         {
             if (!CanSeek) return;
             float seconds = Mathf.Clamp01(value) * currentTotalSeconds;
+            motionStamp = -1;
+            if (secondaryMotion) secondaryMotion.ResetPose();
             seekPreview = seconds;
             SampleDance(seconds);
             UpdateTimeLabels(seconds, currentTotalSeconds);
@@ -343,6 +347,7 @@ namespace CustomDancePlayer
 
         void SeekTo(float seconds)
         {
+            motionStamp = -1;
             seconds = Mathf.Clamp(seconds, 0f, currentTotalSeconds);
             clockOffset = seconds;
             clockStart = Time.unscaledTimeAsDouble;
@@ -395,6 +400,7 @@ namespace CustomDancePlayer
 
         void ResetPlayback()
         {
+            motionStamp = -1;
             ReleaseDanceFace();
             if (secondaryMotion) secondaryMotion.ResetPose();
             isPlaying = false;
@@ -564,6 +570,7 @@ namespace CustomDancePlayer
                 if (overrideController) Destroy(overrideController);
                 animator = found;
                 secondaryMotion = animator ? animator.GetComponent<PmxPhysics>() : null;
+                motionStamp = -1;
                 lastAnimator = animator;
                 defaultController = animator != null ? animator.runtimeAnimatorController : null;
                 layerIndex = animator != null ? animator.GetLayerIndex(danceLayerName) : -1;
@@ -1238,6 +1245,34 @@ namespace CustomDancePlayer
         public bool IsPlaying => isPlaying;
         internal bool DrivesDanceFace => isPlaying && !pendingStop && !holdDuringTransition;
         public AnimationClip GetCurrentClip() => loadedEntry != null ? loadedEntry.clip : null;
+        internal float GetMotionTime()
+        {
+            float sample = GetPlaybackTime();
+            if (!secondaryMotion || !HasAudio || !CanSeek || seekPreview.HasValue || scrubbing || !audioSource.isPlaying)
+            {
+                motionStamp = -1;
+                return sample;
+            }
+            double now = Time.unscaledTimeAsDouble;
+            if (motionStamp == now) return motionTime;
+            float dt = (float)(now - motionStamp);
+            float predicted = motionTime + dt * Speed;
+            float error = sample - predicted;
+            if (motionStamp < 0 || dt > .12f || Mathf.Abs(error) > .07f * Speed)
+            {
+                if (motionStamp >= 0) secondaryMotion.ResetPose();
+                motionTime = sample;
+            }
+            else
+            {
+                float correction = error * (1f - Mathf.Exp(-8f * dt));
+                float limit = .15f * dt * Speed;
+                motionTime = Mathf.Clamp(predicted + Mathf.Clamp(correction, -limit, limit), 0f, currentTotalSeconds);
+            }
+            motionStamp = now;
+            return motionTime;
+        }
+
         public float GetPlaybackTime()
         {
             if (!isPlaying) return 0f;
