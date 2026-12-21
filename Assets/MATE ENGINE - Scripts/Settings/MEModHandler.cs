@@ -14,12 +14,61 @@ using MateEngine.Mmd;
 public class MEModHandler : MonoBehaviour
 {
     public Button loadModButton;
+    public InputField searchInput;
     public Transform modListContainer;
     public GameObject modEntryPrefab;
+
+    readonly List<(CanvasGroup group, LayoutElement layout, string title)> modRows = new();
+    string searchQuery = "";
+    ScrollRect modScroll;
 
     string modFolderPath;
     readonly List<ModEntry> loadedMods = new List<ModEntry>();
     static readonly Dictionary<string, GameObject> GlobalInstances = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
+
+    void OnEnable()
+    {
+        if (!searchInput) return;
+        modScroll = modListContainer ? modListContainer.GetComponentInParent<ScrollRect>(true) : null;
+        searchInput.onValueChanged.AddListener(FilterMods);
+        FilterMods(searchInput.text);
+    }
+
+    void OnDisable()
+    {
+        if (searchInput) searchInput.onValueChanged.RemoveListener(FilterMods);
+    }
+
+    static string SearchText(string text)
+    {
+        return (text ?? "").Replace("\u200B", "").Replace("\u200C", "")
+            .Replace("\u200D", "").Replace("\uFEFF", "").Trim();
+    }
+
+    void FilterMods(string text)
+    {
+        string query = SearchText(text);
+        if (string.Equals(query, searchQuery, StringComparison.OrdinalIgnoreCase)) return;
+        searchQuery = query;
+        foreach (var (group, layout, title) in modRows)
+            if (group) ApplySearch(group, layout, title);
+
+        if (modScroll && modScroll.isActiveAndEnabled)
+        {
+            modScroll.StopMovement();
+            modScroll.verticalNormalizedPosition = 1f;
+        }
+    }
+
+    void ApplySearch(CanvasGroup group, LayoutElement layout, string title)
+    {
+        bool hidden = title.IndexOf(searchQuery, StringComparison.OrdinalIgnoreCase) < 0;
+        if (layout.ignoreLayout == hidden) return;
+        layout.ignoreLayout = hidden;
+        group.alpha = hidden ? 0f : 1f;
+        group.blocksRaycasts = !hidden;
+        group.interactable = !hidden;
+    }
 
     void Start()
     {
@@ -39,6 +88,7 @@ public class MEModHandler : MonoBehaviour
     {
         for (int i = modListContainer.childCount - 1; i >= 0; i--) Destroy(modListContainer.GetChild(i).gameObject);
         loadedMods.Clear();
+        modRows.Clear();
 
         var files = new List<string>();
         try
@@ -515,6 +565,13 @@ public class MEModHandler : MonoBehaviour
                 });
             }
         }
+
+        if (!searchInput) return;
+        if (!entry.TryGetComponent(out CanvasGroup group)) group = entry.AddComponent<CanvasGroup>();
+        if (!entry.TryGetComponent(out LayoutElement layout)) layout = entry.AddComponent<LayoutElement>();
+        string searchTitle = SearchText(mod.name);
+        modRows.Add((group, layout, searchTitle));
+        ApplySearch(group, layout, searchTitle);
     }
 
     ulong ResolveWorkshopIdForPath(string localPath)
