@@ -136,6 +136,7 @@ public class SaveLoadHandler : MonoBehaviour
 
         public bool enableHandHolding = true;
         public bool enableWindowSitting = false;
+        public bool enableWindowMove = true;
         public bool ambientOcclusion = false;
 
         public float uiHueShift = 0f;
@@ -166,6 +167,13 @@ public class SaveLoadHandler : MonoBehaviour
 
         public string selectedModelPath = "";
         public int contextLength = 4096;
+        public int aiProvider = 0;
+        public string groqApiKey = "";
+        public string openAIApiKey = "";
+        public string claudeApiKey = "";
+        public string groqModel = "";
+        public string openAIModel = "";
+        public string claudeModel = "";
         public bool enableHusbandoMode = false;
         public bool enableAutoMemoryTrim = false;
 
@@ -253,6 +261,9 @@ public class SaveLoadHandler : MonoBehaviour
             avatar.DANCE_TRANSITION_TIME = data.danceTransitionTime;
             avatar.enableDanceSwitch = data.enableDanceSwitch;
             avatar.enableHusbandoMode = data.enableHusbandoMode;
+
+            if (avatar.TryGetComponent<AvatarWindowMoveController>(out var windowMove))
+                windowMove.enableWindowMove = data.enableWindowMove;
 
             foreach (var tracker in avatar.GetComponentsInChildren<AvatarMouseTracking>(true))
             {

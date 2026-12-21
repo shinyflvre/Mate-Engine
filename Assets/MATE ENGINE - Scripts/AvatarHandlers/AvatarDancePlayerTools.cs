@@ -21,9 +21,10 @@ namespace CustomDancePlayer
 
         readonly Dictionary<Transform, string> titleRaw = new();
         readonly Dictionary<Transform, string> titleNorm = new();
-        readonly HashSet<Transform> wired = new();
+        readonly Dictionary<Transform, Toggle> favToggles = new();
         readonly HashSet<string> favorites = new(StringComparer.Ordinal);
         int lastChildCount = -1;
+        int lastListVersion = -1;
         string lastQuery = "";
 
         [Serializable]
@@ -52,8 +53,16 @@ namespace CustomDancePlayer
         {
             if (!contentRoot && handler) contentRoot = handler.contentObject;
             if (!contentRoot) return;
-            if (contentRoot.childCount != lastChildCount) { ReindexAndWire(); ApplyFilter(lastQuery); }
+            if (IsIndexStale()) { ReindexAndWire(); ApplyFilter(lastQuery); }
         }
+
+        bool IsIndexStale()
+        {
+            if (!contentRoot) return false;
+            if (contentRoot.childCount != lastChildCount) return true;
+            return handler && handler.ListVersion != lastListVersion;
+        }
+
         void HookInputs(bool on)
         {
             if (searchInput)
@@ -111,32 +120,49 @@ namespace CustomDancePlayer
             titleNorm.Clear();
             if (!contentRoot) return;
             lastChildCount = contentRoot.childCount;
+            if (handler) lastListVersion = handler.ListVersion;
 
-            for (int i = 0; i < contentRoot.childCount; i++)
+            if (handler)
             {
-                var t = contentRoot.GetChild(i);
-                string raw = ExtractTitle(t);
-                string norm = Normalize(raw);
-                titleRaw[t] = raw;
-                titleNorm[t] = norm;
-
-                if (!wired.Contains(t))
+                int count = handler.ListItemCount;
+                for (int i = 0; i < count; i++)
+                    IndexItem(handler.GetListItem(i), handler.GetListItemTitle(i));
+            }
+            else
+            {
+                for (int i = 0; i < contentRoot.childCount; i++)
                 {
-                    var fav = FindToggleByExactName(t, "Favorite");
-                    if (fav)
-                    {
-                        bool isFav = favorites.Contains(raw);
-                        if (fav.isOn != isFav) fav.isOn = isFav;
-                        fav.onValueChanged.AddListener(v => OnItemFavoriteChanged(t, raw, v));
-                    }
-                    wired.Add(t);
+                    var t = contentRoot.GetChild(i);
+                    IndexItem(t, ExtractTitle(t));
                 }
             }
         }
 
-        void OnItemFavoriteChanged(Transform item, string rawTitle, bool isOn)
+        void IndexItem(Transform t, string raw)
         {
-            if (string.IsNullOrEmpty(rawTitle)) return;
+            if (!t) return;
+            if (raw == null) raw = "";
+            titleRaw[t] = raw;
+            titleNorm[t] = Normalize(raw);
+
+            if (!favToggles.TryGetValue(t, out var fav))
+            {
+                fav = FindToggleByExactName(t, "Favorite");
+                favToggles[t] = fav;
+                if (fav) fav.onValueChanged.AddListener(v => OnItemFavoriteChanged(t, v));
+            }
+            if (fav) fav.SetIsOnWithoutNotify(favorites.Contains(raw));
+        }
+
+        void OnItemFavoriteChanged(Transform item, bool isOn)
+        {
+            if (IsIndexStale())
+            {
+                ReindexAndWire();
+                ApplyFilter(lastQuery);
+            }
+            if (!titleRaw.TryGetValue(item, out var rawTitle) || string.IsNullOrEmpty(rawTitle)) return;
+            if (favToggles.TryGetValue(item, out var fav) && fav && fav.isOn != isOn) fav.SetIsOnWithoutNotify(isOn);
             if (isOn) favorites.Add(rawTitle); else favorites.Remove(rawTitle);
             SaveFavorites();
             if (showFavoriteToggle && showFavoriteToggle.isOn) ApplyFilter(lastQuery);
@@ -153,12 +179,15 @@ namespace CustomDancePlayer
             for (int i = 0; i < contentRoot.childCount; i++)
             {
                 var t = contentRoot.GetChild(i);
-                if (!titleRaw.TryGetValue(t, out var raw)) raw = ExtractTitle(t);
-                if (!titleNorm.TryGetValue(t, out var norm)) norm = Normalize(raw);
-
-                bool matchTitle = showAll || norm.Contains(lastQuery);
-                bool matchFav = !showFavOnly || favorites.Contains(raw);
-                t.gameObject.SetActive(matchTitle && matchFav);
+                bool visible = false;
+                if (titleRaw.TryGetValue(t, out var raw))
+                {
+                    if (!titleNorm.TryGetValue(t, out var norm)) norm = Normalize(raw);
+                    bool matchTitle = showAll || norm.Contains(lastQuery);
+                    bool matchFav = !showFavOnly || favorites.Contains(raw);
+                    visible = matchTitle && matchFav;
+                }
+                if (t.gameObject.activeSelf != visible) t.gameObject.SetActive(visible);
             }
 
             if (!handler) return;
@@ -170,7 +199,7 @@ namespace CustomDancePlayer
                 {
                     var t = contentRoot.GetChild(i);
                     if (!t.gameObject.activeSelf) continue;
-                    if (!titleRaw.TryGetValue(t, out var raw)) raw = ExtractTitle(t);
+                    if (!titleRaw.TryGetValue(t, out var raw)) continue;
                     int idx = handler.FindIndexByTitle(raw);
                     if (idx >= 0) indices.Add(idx);
                 }

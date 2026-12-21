@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Steamworks;
 using Newtonsoft.Json;
+using MateEngine.Mmd;
 
 public class SteamWorkshopHandler : MonoBehaviour
 {
@@ -44,14 +45,26 @@ public class SteamWorkshopHandler : MonoBehaviour
         string contentDir = Path.Combine(uploadDir, "Content");
         Directory.CreateDirectory(contentDir);
 
-        string copiedModelPath = Path.Combine(contentDir, Path.GetFileName(entry.filePath));
-        File.Copy(entry.filePath, copiedModelPath, true);
+        bool pmx = MmdWorkshop.IsPmx(entry.filePath);
+        try
+        {
+            if (pmx) MmdWorkshop.PackModel(entry.filePath, contentDir);
+            else File.Copy(entry.filePath, Path.Combine(contentDir, Path.GetFileName(entry.filePath)), true);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("[Workshop] Cannot prepare avatar: " + ex.Message);
+            if (progressBar) progressBar.gameObject.SetActive(false);
+            return;
+        }
         contentDir = contentDir.Replace("\\", "/");
 
         string copiedThumbnailPath = null;
         if (File.Exists(entry.thumbnailPath))
         {
-            copiedThumbnailPath = Path.Combine(contentDir, Path.GetFileName(entry.thumbnailPath));
+            copiedThumbnailPath = Path.Combine(contentDir, pmx ? MmdWorkshop.Preview : Path.GetFileName(entry.thumbnailPath));
+            if (pmx && File.Exists(copiedThumbnailPath))
+                copiedThumbnailPath = Path.Combine(uploadDir, MmdWorkshop.Preview);
             File.Copy(entry.thumbnailPath, copiedThumbnailPath, true);
             copiedThumbnailPath = copiedThumbnailPath.Replace("\\", "/");
         }
@@ -151,14 +164,29 @@ public class SteamWorkshopHandler : MonoBehaviour
         string contentDir = Path.Combine(uploadDir, "Content");
         Directory.CreateDirectory(contentDir);
 
-        string copiedPath = Path.Combine(contentDir, Path.GetFileName(filePath));
-        File.Copy(filePath, copiedPath, true);
+        bool vmd = MmdWorkshop.IsVmd(filePath);
+        try
+        {
+            if (vmd)
+            {
+                var song = MmdWorkshop.Song(filePath);
+                MmdWorkshop.PackSong(song, contentDir);
+                if (string.IsNullOrWhiteSpace(displayName)) displayName = song.Title;
+            }
+            else File.Copy(filePath, Path.Combine(contentDir, Path.GetFileName(filePath)), true);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("[Workshop] Cannot prepare mod: " + ex.Message);
+            if (progressBar) progressBar.gameObject.SetActive(false);
+            return;
+        }
         contentDir = contentDir.Replace("\\", "/");
 
         string copiedThumbnailPath = null;
         if (!string.IsNullOrEmpty(thumbnailPath) && File.Exists(thumbnailPath))
         {
-            copiedThumbnailPath = Path.Combine(contentDir, Path.GetFileName(thumbnailPath));
+            copiedThumbnailPath = Path.Combine(contentDir, vmd ? "thumb.png" : Path.GetFileName(thumbnailPath));
             File.Copy(thumbnailPath, copiedThumbnailPath, true);
             copiedThumbnailPath = copiedThumbnailPath.Replace("\\", "/");
         }
@@ -187,7 +215,7 @@ public class SteamWorkshopHandler : MonoBehaviour
         }
 
 
-        bool isDance = false;
+        bool isDance = vmd;
         string detectedAuthor = author;
         if (!string.IsNullOrEmpty(detectedAuthor))
         {
@@ -282,6 +310,7 @@ public class SteamWorkshopHandler : MonoBehaviour
         var tags = new List<string> { "Mods" };
         if (isDance) tags.Add("Dance");
         else tags.Add(string.IsNullOrEmpty(modTypeTag) ? "Mod" : modTypeTag);
+        if (vmd) tags.Add(MmdWorkshop.DanceTag);
         if (isNSFW) tags.Add("NSFW");
 
         try
@@ -293,7 +322,7 @@ public class SteamWorkshopHandler : MonoBehaviour
                 description = descFromInfo,
                 isDance,
                 isNSFW,
-                originalFile = Path.GetFileName(filePath)
+                originalFile = vmd ? "motion.vmd" : Path.GetFileName(filePath)
             };
 
             File.WriteAllText(Path.Combine(contentDir, "metadata.json"), JsonConvert.SerializeObject(metaObj, Formatting.Indented));
@@ -359,7 +388,8 @@ public class SteamWorkshopHandler : MonoBehaviour
         SteamUGC.SetItemVisibility(handle, ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPublic);
 
         var tags = new List<string> { "Avatar" };
-        if (entry.fileType.Contains("1.X")) tags.Add("VRM1"); else tags.Add("VRM0");
+        if (MmdWorkshop.IsPmx(entry.filePath)) tags.Add(MmdWorkshop.AvatarTag);
+        else if (entry.fileType?.Contains("1.X") == true) tags.Add("VRM1"); else tags.Add("VRM0");
         if (entry.isNSFW) tags.Add("NSFW");
         SteamUGC.SetItemTags(handle, tags);
         SteamUGC.SetItemContent(handle, contentDir);
@@ -444,6 +474,19 @@ public class SteamWorkshopHandler : MonoBehaviour
     {
         if (!SteamManager.Initialized) return;
         SteamUGC.UnsubscribeItem(fileId);
+    }
+
+    // Keep multi-file dances intact until Steam confirms the unsubscribe.
+    internal void UnsubscribeDance(ulong id)
+    {
+        if (!SteamManager.Initialized || id == 0) return;
+        var result = CallResult<RemoteStorageUnsubscribePublishedFileResult_t>.Create();
+        result.Set(SteamUGC.UnsubscribeItem(new PublishedFileId_t(id)), (data, failed) =>
+        {
+            if (failed || data.m_eResult != EResult.k_EResultOK) return;
+            var loader = FindFirstObjectByType<SteamWorkshopAutoLoader>();
+            if (loader) loader.RefreshWorkshopItems();
+        });
     }
 
     class DanceMeta

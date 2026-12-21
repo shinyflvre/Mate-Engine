@@ -21,6 +21,11 @@ public class ModRemoveButton : MonoBehaviour
     {
         ulong id = workshopId;
         if (id == 0UL) id = ResolveWorkshopIdForPath(filePath);
+        if (id != 0UL && MateEngine.Mmd.MmdWorkshop.IsVmd(filePath))
+        {
+            SteamWorkshopHandler.Instance?.UnsubscribeDance(id);
+            return;
+        }
         if (id != 0UL && SteamManager.Initialized)
         {
             var h = SteamWorkshopHandler.Instance;
@@ -29,7 +34,12 @@ public class ModRemoveButton : MonoBehaviour
 
         if (!string.IsNullOrEmpty(filePath))
         {
-            try { if (File.Exists(filePath)) File.Delete(filePath); } catch { }
+            try
+            {
+                if (File.Exists(filePath)) File.Delete(filePath);
+                MateEngine.Mmd.VmdSong.RemoveCompanions(filePath);
+            }
+            catch (System.Exception ex) { Debug.LogWarning(ex.Message); }
         }
 
         var modHandler = FindFirstObjectByType<MEModHandler>();
@@ -40,6 +50,8 @@ public class ModRemoveButton : MonoBehaviour
 
     ulong ResolveWorkshopIdForPath(string localPath)
     {
+        if (MateEngine.Mmd.MmdWorkshop.IsVmd(localPath))
+            return MateEngine.Mmd.MmdWorkshop.DanceId(localPath, Path.Combine(Application.persistentDataPath, "Mods"));
         try
         {
             if (!SteamManager.Initialized) return 0UL;

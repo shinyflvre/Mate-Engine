@@ -39,6 +39,9 @@ public class AvatarMouseTracking : MonoBehaviour
 
     Vrm10Instance vrm10;
     int currStateHash, nextStateHash;
+    static readonly int WindowPushLeft = Animator.StringToHash("Base Layer.Window Push Left");
+    static readonly int WindowPushRight = Animator.StringToHash("Base Layer.Window Push Right");
+    float windowTrackingWeight, windowTrackingStart;
 
     void Start()
     {
@@ -115,12 +118,22 @@ public class AvatarMouseTracking : MonoBehaviour
         var info = animator.GetCurrentAnimatorStateInfo(0);
         var next = animator.GetNextAnimatorStateInfo(0);
         bool trans = animator.IsInTransition(0);
+        bool destinationChanged = nextStateHash != next.shortNameHash;
         if (trans) nextStateHash = next.shortNameHash;
         else { currStateHash = info.shortNameHash; nextStateHash = 0; }
 
-        if (IsAllowed("Head")) DoHead();
-        DoSpine();
-        if (IsAllowed("Eye")) DoEye();
+        float trackingWeight = 1f;
+        if (trans && (info.fullPathHash == WindowPushLeft || info.fullPathHash == WindowPushRight))
+        {
+            if (destinationChanged) windowTrackingStart = windowTrackingWeight;
+            windowTrackingWeight = Mathf.SmoothStep(windowTrackingStart, 1f, animator.GetAnimatorTransitionInfo(0).normalizedTime);
+            trackingWeight = windowTrackingWeight;
+        }
+        else windowTrackingStart = windowTrackingWeight = 0f;
+
+        if (IsAllowed("Head")) DoHead(trackingWeight);
+        DoSpine(trackingWeight);
+        if (IsAllowed("Eye")) DoEye(trackingWeight);
     }
 
     bool IsAllowed(string f)
@@ -138,7 +151,7 @@ public class AvatarMouseTracking : MonoBehaviour
     }
     bool Get(TrackingPermission e, string f) => f == "Head" ? e.allowHead : f == "Spine" ? e.allowSpine : e.allowEye;
 
-    void DoHead()
+    void DoHead(float trackingWeight)
     {
         if (!headBone || !headDriver) return;
         var mouse = Input.mousePosition;
@@ -150,10 +163,10 @@ public class AvatarMouseTracking : MonoBehaviour
         headDriver.localRotation = Quaternion.Slerp(headDriver.localRotation, Quaternion.Euler(-pitch, yaw, 0), Time.deltaTime * headSmoothness);
         var baseRot = headBone.localRotation;
         var delta = headDriver.localRotation * Quaternion.Inverse(headInitRot);
-        headBone.localRotation = Quaternion.Slerp(baseRot, delta * baseRot, headBlend);
+        headBone.localRotation = Quaternion.Slerp(baseRot, delta * baseRot, headBlend * trackingWeight);
     }
 
-    void DoSpine()
+    void DoSpine(float trackingWeight)
     {
         if (!spineBone || !spineDriver) return;
         float targetW = IsAllowed("Spine") ? 1f : 0f;
@@ -163,7 +176,7 @@ public class AvatarMouseTracking : MonoBehaviour
         spineDriver.localRotation = Quaternion.Slerp(spineDriver.localRotation, Quaternion.Euler(0f, -targetY, 0f), Time.deltaTime * spineSmoothness);
         var baseRot = spineBone.localRotation;
         var delta = spineDriver.localRotation * Quaternion.Inverse(spineInitRot);
-        float applied = spineTrackingWeight * spineBlend;
+        float applied = spineTrackingWeight * spineBlend * trackingWeight;
         var offset = Quaternion.Slerp(Quaternion.identity, delta, applied);
         spineBone.localRotation = offset * baseRot;
         if (chestBone)
@@ -172,7 +185,7 @@ public class AvatarMouseTracking : MonoBehaviour
             upperChestBone.localRotation = Quaternion.Slerp(Quaternion.identity, delta, 0.6f * applied) * upperChestBone.localRotation;
     }
 
-    void DoEye()
+    void DoEye(float trackingWeight)
     {
         var mouse = Input.mousePosition;
         var world = mainCam.ScreenToWorldPoint(new Vector3(mouse.x, mouse.y, mainCam.nearClipPlane));
@@ -186,7 +199,7 @@ public class AvatarMouseTracking : MonoBehaviour
             float pitch = Mathf.Clamp(rawPitch, -eyePitchLimit, eyePitchLimit);
             var currFwd = vrmLookAtTarget.forward;
             var tgtFwd = Quaternion.Euler(-pitch, yaw, 0f) * Vector3.forward;
-            var smooth = Vector3.Slerp(currFwd, tgtFwd, Time.deltaTime * eyeSmoothness);
+            var smooth = Vector3.Slerp(currFwd, tgtFwd, Time.deltaTime * eyeSmoothness * trackingWeight);
             vrmLookAtTarget.rotation = Quaternion.LookRotation(smooth);
             return;
         }
@@ -199,8 +212,8 @@ public class AvatarMouseTracking : MonoBehaviour
         var eyeRot = Quaternion.Euler(-eyePitch, eyeYaw, 0f);
         leftEyeDriver.localRotation = Quaternion.Slerp(leftEyeDriver.localRotation, eyeRot, Time.deltaTime * eyeSmoothness);
         rightEyeDriver.localRotation = Quaternion.Slerp(rightEyeDriver.localRotation, eyeRot, Time.deltaTime * eyeSmoothness);
-        leftEyeBone.localRotation = Quaternion.Slerp(leftEyeBone.localRotation, leftEyeDriver.localRotation, eyeBlend);
-        rightEyeBone.localRotation = Quaternion.Slerp(rightEyeBone.localRotation, rightEyeDriver.localRotation, eyeBlend);
+        leftEyeBone.localRotation = Quaternion.Slerp(leftEyeBone.localRotation, leftEyeDriver.localRotation, eyeBlend * trackingWeight);
+        rightEyeBone.localRotation = Quaternion.Slerp(rightEyeBone.localRotation, rightEyeDriver.localRotation, eyeBlend * trackingWeight);
     }
 
     void OnDestroy()

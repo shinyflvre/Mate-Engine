@@ -9,16 +9,66 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
 using Steamworks;
+using MateEngine.Mmd;
 
 public class MEModHandler : MonoBehaviour
 {
     public Button loadModButton;
+    public InputField searchInput;
     public Transform modListContainer;
     public GameObject modEntryPrefab;
+
+    readonly List<(CanvasGroup group, LayoutElement layout, string title)> modRows = new();
+    string searchQuery = "";
+    ScrollRect modScroll;
 
     string modFolderPath;
     readonly List<ModEntry> loadedMods = new List<ModEntry>();
     static readonly Dictionary<string, GameObject> GlobalInstances = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
+
+    void OnEnable()
+    {
+        if (!searchInput) return;
+        modScroll = modListContainer ? modListContainer.GetComponentInParent<ScrollRect>(true) : null;
+        searchInput.onValueChanged.AddListener(FilterMods);
+        FilterMods(searchInput.text);
+    }
+
+    void OnDisable()
+    {
+        if (searchInput) searchInput.onValueChanged.RemoveListener(FilterMods);
+    }
+
+    static string SearchText(string text)
+    {
+        return (text ?? "").Replace("\u200B", "").Replace("\u200C", "")
+            .Replace("\u200D", "").Replace("\uFEFF", "").Trim();
+    }
+
+    void FilterMods(string text)
+    {
+        string query = SearchText(text);
+        if (string.Equals(query, searchQuery, StringComparison.OrdinalIgnoreCase)) return;
+        searchQuery = query;
+        foreach (var (group, layout, title) in modRows)
+            if (group) ApplySearch(group, layout, title);
+
+        if (modScroll && modScroll.isActiveAndEnabled)
+        {
+            modScroll.StopMovement();
+            modScroll.verticalNormalizedPosition = 1f;
+        }
+    }
+
+    void ApplySearch(CanvasGroup group, LayoutElement layout, string title)
+    {
+        bool hidden = title.IndexOf(searchQuery, StringComparison.OrdinalIgnoreCase) < 0;
+        if (layout.ignoreLayout == hidden) return;
+        layout.ignoreLayout = hidden;
+        group.alpha = hidden ? 0f : 1f;
+        group.blocksRaycasts = !hidden;
+        group.interactable = !hidden;
+    }
 
     void Start()
     {
@@ -38,6 +88,7 @@ public class MEModHandler : MonoBehaviour
     {
         for (int i = modListContainer.childCount - 1; i >= 0; i--) Destroy(modListContainer.GetChild(i).gameObject);
         loadedMods.Clear();
+        modRows.Clear();
 
         var files = new List<string>();
         try
@@ -46,7 +97,8 @@ public class MEModHandler : MonoBehaviour
             {
                 var ext = Path.GetExtension(f);
                 if (string.IsNullOrEmpty(ext)) continue;
-                if (ext.Equals(".me", StringComparison.OrdinalIgnoreCase) || ext.Equals(".unity3d", StringComparison.OrdinalIgnoreCase))
+                if (ext.Equals(".me", StringComparison.OrdinalIgnoreCase) || ext.Equals(".unity3d", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".vmd", StringComparison.OrdinalIgnoreCase))
                     files.Add(f);
             }
         }
@@ -61,17 +113,38 @@ public class MEModHandler : MonoBehaviour
                 LoadUnity3D(path, true, true);
         }
 
+        foreach (var song in VmdSong.Discover(files)) AddVmd(song);
         var dance = FindFirstObjectByType<CustomDancePlayer.AvatarDanceHandler>();
         if (dance != null) dance.RescanMods();
     }
 
+    void AddVmd(VmdSong song)
+    {
+        if (loadedMods.Exists(x => string.Equals(x.localPath, song.MotionPath, StringComparison.OrdinalIgnoreCase))) return;
+        string key = MmdWorkshop.DanceKey(MmdWorkshop.DanceId(song.MotionPath, modFolderPath), song.Title);
+        var mod = new ModEntry { name = song.Title, localPath = song.MotionPath, type = ModType.Vmd,
+            enabled = GetSavedStateOrDefault(key, true), author = "MMD", typeText = "Type: VMD" };
+        loadedMods.Add(mod);
+        AddToModListUI(mod, mod.enabled);
+    }
+
     void OpenFileDialogAndLoadMod()
     {
-        var ext = new[] { new ExtensionFilter("MateEngine Files", "me", "unity3d") };
+        var ext = new[] { new ExtensionFilter("MateEngine Files", "me", "unity3d", "vmd") };
         var paths = StandaloneFileBrowser.OpenFilePanel("Select Mod or Dance Asset", ".", ext, false);
         if (paths.Length == 0 || string.IsNullOrEmpty(paths[0])) return;
 
         var src = paths[0];
+        if (src.EndsWith(".vmd", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                AddVmd(VmdSong.Install(src, modFolderPath));
+                FindFirstObjectByType<CustomDancePlayer.AvatarDanceHandler>()?.RescanMods();
+            }
+            catch (Exception ex) { Debug.LogWarning("[VMD] Import failed: " + ex.Message); }
+            return;
+        }
         var dest = Path.Combine(modFolderPath, Path.GetFileName(src));
         try { File.Copy(src, dest, true); } catch { }
 
@@ -412,7 +485,8 @@ public class MEModHandler : MonoBehaviour
 
 
         var preview = FindChildByName<UnityEngine.UI.RawImage>(entry.transform, "RawImage");
-        LoadThumbToRawImage(preview, mod.name);
+        ulong danceId = MmdWorkshop.DanceId(mod.localPath, modFolderPath);
+        LoadThumbToRawImage(preview, mod.name, danceId == 0 ? null : Path.Combine(Path.GetDirectoryName(mod.localPath), "thumb.png"));
 
         var tog = entry.GetComponentInChildren<Toggle>(true);
         if (tog != null)
@@ -431,7 +505,7 @@ public class MEModHandler : MonoBehaviour
             {
                 tog.onValueChanged.AddListener(a =>
                 {
-                    PersistState(mod.name, a);
+                    PersistState(MmdWorkshop.DanceKey(danceId, mod.name), a);
                     var dance = FindFirstObjectByType<CustomDancePlayer.AvatarDanceHandler>();
                     if (dance != null) dance.RescanMods();
                 });
@@ -439,7 +513,8 @@ public class MEModHandler : MonoBehaviour
         }
 
         var uploadBtn = FindChildByName<Button>(entry.transform, "Upload");
-        if (uploadBtn != null)
+        if (uploadBtn != null && danceId != 0) uploadBtn.gameObject.SetActive(false);
+        else if (uploadBtn != null)
         {
             var up = uploadBtn.GetComponent<ModUploadButton>();
             var progress = FindChildByName<Slider>(entry.transform, "Progress");
@@ -463,7 +538,11 @@ public class MEModHandler : MonoBehaviour
                 uploadBtn.onClick.AddListener(() =>
                 {
                     var handler = FindFirstObjectByType<SteamWorkshopHandler>();
-                    if (handler != null) handler.BeginUploadMod(mod.localPath, progress);
+                    if (handler == null) return;
+                    if (mod.type == ModType.Vmd)
+                        handler.UploadMod(mod.localPath, mod.name, null, false,
+                            File.Exists(existingThumb) ? existingThumb : null, 0UL, progress);
+                    else handler.BeginUploadMod(mod.localPath, progress);
                 });
             }
         }
@@ -486,10 +565,18 @@ public class MEModHandler : MonoBehaviour
                 });
             }
         }
+
+        if (!searchInput) return;
+        if (!entry.TryGetComponent(out CanvasGroup group)) group = entry.AddComponent<CanvasGroup>();
+        if (!entry.TryGetComponent(out LayoutElement layout)) layout = entry.AddComponent<LayoutElement>();
+        string searchTitle = SearchText(mod.name);
+        modRows.Add((group, layout, searchTitle));
+        ApplySearch(group, layout, searchTitle);
     }
 
     ulong ResolveWorkshopIdForPath(string localPath)
     {
+        if (MmdWorkshop.IsVmd(localPath)) return MmdWorkshop.DanceId(localPath, modFolderPath);
         try
         {
             if (!SteamManager.Initialized) return 0UL;
@@ -527,6 +614,12 @@ public class MEModHandler : MonoBehaviour
 
     void RemoveMod(ModEntry mod, GameObject ui)
     {
+        ulong danceId = MmdWorkshop.DanceId(mod.localPath, modFolderPath);
+        if (danceId != 0)
+        {
+            SteamWorkshopHandler.Instance?.UnsubscribeDance(danceId);
+            return;
+        }
         if (mod.retainedBundle != null)
         {
             try { mod.retainedBundle.Unload(true); } catch { }
@@ -540,7 +633,12 @@ public class MEModHandler : MonoBehaviour
         }
 
 
-        try { if (File.Exists(mod.localPath)) File.Delete(mod.localPath); } catch { }
+        try
+        {
+            if (File.Exists(mod.localPath)) File.Delete(mod.localPath);
+            if (mod.type == ModType.Vmd) VmdSong.RemoveCompanions(mod.localPath);
+        }
+        catch (IOException ex) { Debug.LogWarning(ex.Message); }
         try { if (!string.IsNullOrEmpty(mod.extractedPath) && Directory.Exists(mod.extractedPath)) Directory.Delete(mod.extractedPath, true); } catch { }
         try
         {
@@ -583,7 +681,7 @@ public class MEModHandler : MonoBehaviour
     [Serializable] class ModInfo { public string name; public string author; public string description; public string weblink; public string buildTarget; public string timestamp; }
     [Serializable] class ModTypeInfo { public string type; }
 
-    enum ModType { MEObject, Unity3D, MEDance }
+    enum ModType { MEObject, Unity3D, MEDance, Vmd }
     [Serializable] class RefPathMap { public List<string> keys = new List<string>(); public List<string> values = new List<string>(); }
     [Serializable] class SceneLinkMap { public List<string> keys = new List<string>(); public List<string> values = new List<string>(); }
 
@@ -635,10 +733,10 @@ public class MEModHandler : MonoBehaviour
         return Path.Combine(Application.persistentDataPath, "Thumbnails", modName + "_thumb.png");
     }
 
-    void LoadThumbToRawImage(UnityEngine.UI.RawImage img, string modName)
+    void LoadThumbToRawImage(UnityEngine.UI.RawImage img, string modName, string workshopPreview = null)
     {
         if (img == null) return;
-        string p = GetThumbPath(modName);
+        string p = workshopPreview ?? GetThumbPath(modName);
         if (!File.Exists(p)) return;
         var bytes = File.ReadAllBytes(p);
         var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
