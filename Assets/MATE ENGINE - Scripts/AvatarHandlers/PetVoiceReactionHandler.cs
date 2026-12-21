@@ -25,6 +25,7 @@ public class PetVoiceReactionHandler : MonoBehaviour
         public bool bindHoverObjectToBone;
         public bool enableLayeredSound;
         public GameObject hoverObject;
+        [System.NonSerialized] internal AvatarHeartEffects hearts;
         [Range(0.1f, 10f)] public float despawnAfterSeconds = 5f;
         public List<AudioClip> layeredVoiceClips = new List<AudioClip>();
         [HideInInspector] public bool wasHovering;
@@ -137,8 +138,11 @@ public class PetVoiceReactionHandler : MonoBehaviour
             region.hasHoverBool = !string.IsNullOrEmpty(region.hoverAnimationParameter) && boolParams.Contains(Animator.StringToHash(region.hoverAnimationParameter));
             region.hasFaceBool = !string.IsNullOrEmpty(region.faceAnimationParameter) && boolParams.Contains(Animator.StringToHash(region.faceAnimationParameter));
 
-            if (!IsHeadPat(region) && region.enableHoverObject && region.hoverObject)
+            region.hearts = null;
+            if (region.enableHoverObject && region.hoverObject)
             {
+                // Screen-space hearts share the scene group's pool. Bone-bound templates keep their own copies.
+                if (region.hoverObject.TryGetComponent(out region.hearts)) continue;
                 var list = new List<HoverInstance>();
                 for (int k = 0; k < 4; k++)
                 {
@@ -208,32 +212,7 @@ public class PetVoiceReactionHandler : MonoBehaviour
                     TriggerAnim(region, true);
                     PlayRandomVoice(region);
 
-                    if (IsHeadPat(region))
-                    {
-                        if (region.enableHoverObject)
-                            AvatarHeartEffects.Emit(avatarAnimator, cachedCamera, AvatarHeartEffects.Reaction.HeadPat);
-                    }
-                    else if (GlobalHoverObjectsEnabled && region.enableHoverObject && region.hoverObject != null)
-                    {
-                        var list = pool[region];
-                        HoverInstance chosen = null;
-                        for (int i = 0; i < list.Count; i++)
-                            if (!list[i].obj.activeSelf) { chosen = list[i]; break; }
-                        if (chosen == null)
-                        {
-                            float oldest = float.MaxValue;
-                            for (int i = 0; i < list.Count; i++)
-                                if (list[i].despawnTime < oldest) { oldest = list[i].despawnTime; chosen = list[i]; }
-                        }
-                        if (chosen != null)
-                        {
-                            if (!region.bindHoverObjectToBone)
-                                chosen.obj.transform.position = world;
-                            chosen.obj.SetActive(false);
-                            chosen.obj.SetActive(true);
-                            chosen.despawnTime = Time.time + region.despawnAfterSeconds;
-                        }
-                    }
+                    PlayHoverObject(region, world, cachedCamera, AvatarHeartEffects.Reaction.HeadPat);
                 }
             }
             else if (hovering && region.wasHovering && !anyBlocked && genderAllowed &&
@@ -242,7 +221,7 @@ public class PetVoiceReactionHandler : MonoBehaviour
                      ProcessPat(region, screen, mouse))
             {
                 // A new stroke can produce hearts without restarting the voice or animation.
-                AvatarHeartEffects.Emit(avatarAnimator, cachedCamera, AvatarHeartEffects.Reaction.HeadPat);
+                PlayHoverObject(region, world, cachedCamera, AvatarHeartEffects.Reaction.HeadPat);
             }
             else if ((!hovering || anyBlocked || !genderAllowed) && region.wasHovering)
             {
@@ -266,6 +245,48 @@ public class PetVoiceReactionHandler : MonoBehaviour
                     list[i].despawnTime = -1f;
                 }
             }
+        }
+    }
+
+    internal void PlayHeadEffect(Camera camera, AvatarHeartEffects.Reaction reaction, int side)
+    {
+        if (!isActiveAndEnabled || !avatarAnimator) return;
+        if (!hasSetup) TrySetup();
+        foreach (var region in regions)
+        {
+            if (region.targetBone != HumanBodyBones.Head || !region.bone || region.hoverAnimationParameter != "Headpat") continue;
+            var world = region.bone.position + region.bone.TransformVector(region.offset) + region.worldOffset;
+            PlayHoverObject(region, world, camera, reaction, side);
+            return;
+        }
+    }
+
+    void PlayHoverObject(VoiceRegion region, Vector3 world, Camera camera, AvatarHeartEffects.Reaction reaction, int side = 1)
+    {
+        if (!GlobalHoverObjectsEnabled || !region.enableHoverObject || !region.hoverObject) return;
+        if (region.hearts)
+        {
+            region.hearts.Emit(avatarAnimator, camera, reaction, side);
+            return;
+        }
+
+        if (!pool.TryGetValue(region, out var list)) return;
+        HoverInstance chosen = null;
+        for (int i = 0; i < list.Count; i++)
+            if (!list[i].obj.activeSelf) { chosen = list[i]; break; }
+        if (chosen == null)
+        {
+            float oldest = float.MaxValue;
+            for (int i = 0; i < list.Count; i++)
+                if (list[i].despawnTime < oldest) { oldest = list[i].despawnTime; chosen = list[i]; }
+        }
+        if (chosen != null)
+        {
+            if (!region.bindHoverObjectToBone)
+                chosen.obj.transform.position = world;
+            chosen.obj.SetActive(false);
+            chosen.obj.SetActive(true);
+            chosen.despawnTime = Time.time + region.despawnAfterSeconds;
         }
     }
 
@@ -362,7 +383,7 @@ public class PetVoiceReactionHandler : MonoBehaviour
         {
             var clip = region.layeredVoiceClips[Random.Range(0, region.layeredVoiceClips.Count)];
             // Keep voice-pack overrides, but don't stack the stock sparkle on the new pop.
-            if (clip && (!IsHeadPat(region) || !region.enableHoverObject ||
+            if (clip && (!region.hearts || !region.enableHoverObject ||
                          !clip.name.StartsWith("Sparkle_", System.StringComparison.Ordinal)))
                 layeredAudioSource.PlayOneShot(clip);
         }

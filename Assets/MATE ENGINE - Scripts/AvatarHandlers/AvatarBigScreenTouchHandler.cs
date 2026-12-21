@@ -117,7 +117,8 @@ public class AvatarBigScreenTouchHandler : MonoBehaviour
         if (strokeDistance < Mathf.Clamp(.028f * unit, 4f, 35f)) return;
         strokeDistance = 0f;
         nextFaceBurst = Time.unscaledTime + .83f;
-        AvatarHeartEffects.Emit(avatarAnimator, mainCamera, AvatarHeartEffects.Reaction.FaceStroke, offset.x < 0f ? -1 : 1);
+        if (TryGetComponent(out PetVoiceReactionHandler reactions))
+            reactions.PlayHeadEffect(mainCamera, AvatarHeartEffects.Reaction.FaceStroke, offset.x < 0f ? -1 : 1);
     }
 
     void HandleSpringBoneTouch()

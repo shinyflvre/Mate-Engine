@@ -282,7 +282,8 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
         if (!waveHeartsPlayed && confirmed > 0 && seconds >= 1.84f)
         {
             waveHeartsPlayed = true;
-            AvatarHeartEffects.Emit(animator, windows.targetCamera, AvatarHeartEffects.Reaction.WindowWave, side);
+            if (TryGetComponent(out PetVoiceReactionHandler reactions))
+                reactions.PlayHeadEffect(windows.targetCamera, AvatarHeartEffects.Reaction.WindowWave, side);
         }
         return state.normalizedTime < .985f;
     }

@@ -1,8 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// One small, non-interactive canvas per active avatar. Two overlapping bursts
-// cover continuous strokes without allocating new objects on every mouse move.
+// Shared scene effect on TransformFX / Particle Group. Avatars only supply the pose.
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(110)]
 public sealed class AvatarHeartEffects : MonoBehaviour
@@ -22,9 +21,12 @@ public sealed class AvatarHeartEffects : MonoBehaviour
     const int HeartsPerBurst = 5;
     readonly Burst[] bursts = new Burst[2];
     readonly RawImage[] hearts = new RawImage[2 * HeartsPerBurst];
-    Canvas surface;
-    AudioSource pops;
-    AudioClip wave, pat;
+    [SerializeField] Canvas surface;
+    [SerializeField] RawImage heartTemplate;
+    [SerializeField] AudioSource pops;
+    [SerializeField] AudioClip wave, pat;
+
+    Animator source;
     int slot, patIndex;
     float nextPat;
 
@@ -56,50 +58,33 @@ public sealed class AvatarHeartEffects : MonoBehaviour
         return true;
     }
 
-    internal static void Emit(Animator avatar, Camera camera, Reaction kind, int side = 1)
+    void Awake()
     {
-        if (!Allowed || !ProjectHead(avatar, camera, out Vector2 center, out float unit)) return;
-        if (!avatar.TryGetComponent(out AvatarHeartEffects fx))
-            fx = avatar.gameObject.AddComponent<AvatarHeartEffects>();
-        fx.Begin(camera, center, unit, kind, side);
-    }
-
-    void Setup(Camera camera)
-    {
-        var root = new GameObject("Interaction Hearts", typeof(RectTransform), typeof(Canvas));
-        root.transform.SetParent(transform, false);
-        surface = root.GetComponent<Canvas>();
-        surface.renderMode = RenderMode.ScreenSpaceCamera;
-        surface.worldCamera = camera;
-        surface.planeDistance = camera.nearClipPlane + .05f;
-        surface.sortingOrder = -10;
-        var atlas = Resources.Load<Texture2D>("MateEngineHearts/Hearts");
+        if (!surface || !heartTemplate) return;
+        surface.gameObject.SetActive(false);
         for (int i = 0; i < hearts.Length; i++)
         {
-            var obj = new GameObject("Heart", typeof(RectTransform), typeof(RawImage));
-            obj.transform.SetParent(root.transform, false);
-            var image = obj.GetComponent<RawImage>();
-            image.raycastTarget = false;
-            image.texture = atlas;
-            image.enabled = false;
-            hearts[i] = image;
+            hearts[i] = i == 0 ? heartTemplate : Instantiate(heartTemplate, surface.transform, false);
+            hearts[i].enabled = false;
         }
-        pops = root.AddComponent<AudioSource>();
-        pops.playOnAwake = false;
-        pops.spatialBlend = 0f;
-        pat = Resources.Load<AudioClip>("MateEngineHearts/Pat");
-        wave = Resources.Load<AudioClip>("MateEngineHearts/Wave");
     }
 
-    void Begin(Camera camera, Vector2 center, float unit, Reaction kind, int side)
+    internal void Emit(Animator avatar, Camera camera, Reaction kind, int side = 1)
     {
+        if (!enabled || !Allowed || !surface || !heartTemplate ||
+            !ProjectHead(avatar, camera, out var center, out float unit)) return;
+        if (!gameObject.activeSelf) gameObject.SetActive(true);
+        if (!isActiveAndEnabled) return;
+        if (source != avatar)
+        {
+            Clear();
+            source = avatar;
+        }
         float now = Time.unscaledTime;
         bool window = kind == Reaction.WindowWave;
         if (!window && now < nextPat) return;
-        if (!surface) Setup(camera);
         if (surface.worldCamera != camera) surface.worldCamera = camera;
         surface.gameObject.SetActive(true);
-        enabled = true;
 
         var viewport = camera.pixelRect;
         float cap = Mathf.Min(viewport.width, viewport.height);
@@ -120,6 +105,7 @@ public sealed class AvatarHeartEffects : MonoBehaviour
         };
 
         if (!window) nextPat = now + .78f;
+        if (!pops) return;
         var clip = window ? wave : pat;
         pops.pitch = window ? 1f : (579f - 36f * (patIndex++ % 3)) / 579f;
         var settings = SaveLoadHandler.Instance ? SaveLoadHandler.Instance.data : null;
@@ -129,7 +115,13 @@ public sealed class AvatarHeartEffects : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!surface || !surface.worldCamera || !surface.worldCamera.isActiveAndEnabled || !Allowed) { enabled = false; return; }
+        if (!surface || !surface.gameObject.activeSelf) return;
+        if (!source || !source.isActiveAndEnabled || !surface.worldCamera ||
+            !surface.worldCamera.isActiveAndEnabled || !Allowed)
+        {
+            Clear();
+            return;
+        }
         bool active = false;
         for (int b = 0; b < bursts.Length; b++)
         {
@@ -151,7 +143,7 @@ public sealed class AvatarHeartEffects : MonoBehaviour
             if (!live) burst.count = 0;
             active |= live;
         }
-        if (!active) enabled = false;
+        if (!active) surface.gameObject.SetActive(false);
     }
 
     // Same paths, timing and alternating pink highlights as the X4 trailer.
@@ -194,9 +186,13 @@ public sealed class AvatarHeartEffects : MonoBehaviour
         image.enabled = true;
     }
 
-    void OnDisable()
+    void OnDisable() => Clear();
+
+    void Clear()
     {
-        if (surface) surface.gameObject.SetActive(false);
+        source = null;
+        if (pops && pops.isPlaying) pops.Stop();
+        if (surface && surface.gameObject.activeSelf) surface.gameObject.SetActive(false);
         for (int i = 0; i < bursts.Length; i++) bursts[i].count = 0;
         for (int i = 0; i < hearts.Length; i++) if (hearts[i]) hearts[i].enabled = false;
         nextPat = 0f;
