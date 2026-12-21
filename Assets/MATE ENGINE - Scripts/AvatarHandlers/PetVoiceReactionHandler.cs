@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Runtime.InteropServices;
 
 public class PetVoiceReactionHandler : MonoBehaviour
@@ -89,7 +88,6 @@ public class PetVoiceReactionHandler : MonoBehaviour
     readonly HashSet<int> globalWhitelistHashes = new HashSet<int>();
 
     AvatarBigScreenHandler cachedBigScreen;
-    FieldInfo bigScreenFlag;
     bool bigScreenBlocked;
     float nextCheck;
 
@@ -139,7 +137,7 @@ public class PetVoiceReactionHandler : MonoBehaviour
             region.hasHoverBool = !string.IsNullOrEmpty(region.hoverAnimationParameter) && boolParams.Contains(Animator.StringToHash(region.hoverAnimationParameter));
             region.hasFaceBool = !string.IsNullOrEmpty(region.faceAnimationParameter) && boolParams.Contains(Animator.StringToHash(region.faceAnimationParameter));
 
-            if (region.enableHoverObject && region.hoverObject)
+            if (!IsHeadPat(region) && region.enableHoverObject && region.hoverObject)
             {
                 var list = new List<HoverInstance>();
                 for (int k = 0; k < 4; k++)
@@ -157,10 +155,7 @@ public class PetVoiceReactionHandler : MonoBehaviour
             }
         }
 
-        if (cachedBigScreen == null)
-            cachedBigScreen = FindFirstObjectByType<AvatarBigScreenHandler>();
-        if (cachedBigScreen != null && bigScreenFlag == null)
-            bigScreenFlag = cachedBigScreen.GetType().GetField("isBigScreenActive", BindingFlags.NonPublic | BindingFlags.Instance);
+        cachedBigScreen = avatarAnimator.GetComponentInParent<AvatarBigScreenHandler>();
 
         hasSetup = true;
     }
@@ -172,18 +167,8 @@ public class PetVoiceReactionHandler : MonoBehaviour
 
         if (Time.time >= nextCheck)
         {
-            if (cachedBigScreen == null && bigScreenFlag == null)
-            {
-                cachedBigScreen = FindFirstObjectByType<AvatarBigScreenHandler>();
-                if (cachedBigScreen != null)
-                    bigScreenFlag = cachedBigScreen.GetType().GetField("isBigScreenActive", BindingFlags.NonPublic | BindingFlags.Instance);
-            }
-            bigScreenBlocked = false;
-            if (cachedBigScreen != null && bigScreenFlag != null)
-            {
-                var v = bigScreenFlag.GetValue(cachedBigScreen) as bool?;
-                bigScreenBlocked = v == true;
-            }
+            if (!cachedBigScreen) cachedBigScreen = FindFirstObjectByType<AvatarBigScreenHandler>();
+            bigScreenBlocked = cachedBigScreen && cachedBigScreen.IsBigScreenActive;
             nextCheck = Time.time + checkInterval;
         }
 
@@ -223,7 +208,12 @@ public class PetVoiceReactionHandler : MonoBehaviour
                     TriggerAnim(region, true);
                     PlayRandomVoice(region);
 
-                    if (GlobalHoverObjectsEnabled && region.enableHoverObject && region.hoverObject != null)
+                    if (IsHeadPat(region))
+                    {
+                        if (region.enableHoverObject)
+                            AvatarHeartEffects.Emit(avatarAnimator, cachedCamera, AvatarHeartEffects.Reaction.HeadPat);
+                    }
+                    else if (GlobalHoverObjectsEnabled && region.enableHoverObject && region.hoverObject != null)
                     {
                         var list = pool[region];
                         HoverInstance chosen = null;
@@ -245,6 +235,14 @@ public class PetVoiceReactionHandler : MonoBehaviour
                         }
                     }
                 }
+            }
+            else if (hovering && region.wasHovering && !anyBlocked && genderAllowed &&
+                     region.patMode && region.enableHoverObject && IsHeadPat(region) &&
+                     (stateOk || avatarAnimator.GetCurrentAnimatorStateInfo(0).IsName("Head Pat")) &&
+                     ProcessPat(region, screen, mouse))
+            {
+                // A new stroke can produce hearts without restarting the voice or animation.
+                AvatarHeartEffects.Emit(avatarAnimator, cachedCamera, AvatarHeartEffects.Reaction.HeadPat);
             }
             else if ((!hovering || anyBlocked || !genderAllowed) && region.wasHovering)
             {
@@ -349,6 +347,10 @@ public class PetVoiceReactionHandler : MonoBehaviour
             avatarAnimator.CrossFadeInFixedTime(region.faceAnimationState, 0.1f, region.faceLayerIndex);
     }
 
+    // The seated variant only sets the face layer.
+    static bool IsHeadPat(VoiceRegion r) => r.targetBone == HumanBodyBones.Head &&
+        (r.hoverAnimationParameter == "Headpat" || r.faceAnimationParameter == "Headpat");
+
     void PlayRandomVoice(VoiceRegion region)
     {
         if (region.voiceClips.Count > 0 && !voiceAudioSource.isPlaying)
@@ -357,7 +359,13 @@ public class PetVoiceReactionHandler : MonoBehaviour
             voiceAudioSource.Play();
         }
         if (region.enableLayeredSound && region.layeredVoiceClips.Count > 0)
-            layeredAudioSource.PlayOneShot(region.layeredVoiceClips[Random.Range(0, region.layeredVoiceClips.Count)]);
+        {
+            var clip = region.layeredVoiceClips[Random.Range(0, region.layeredVoiceClips.Count)];
+            // Keep voice-pack overrides, but don't stack the stock sparkle on the new pop.
+            if (clip && (!IsHeadPat(region) || !region.enableHoverObject ||
+                         !clip.name.StartsWith("Sparkle_", System.StringComparison.Ordinal)))
+                layeredAudioSource.PlayOneShot(clip);
+        }
     }
 
     bool IsStateAllowedForRegion(VoiceRegion region)

@@ -25,7 +25,7 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
     Transform leftHand, rightHand, torso;
     RuntimeAnimatorController bound;
     int[] blockers;
-    bool supported, primary, moved;
+    bool supported, primary, moved, waveHeartsPlayed;
     float nextAllowed, started, phaseTime, lastRequest;
     IntPtr target;
     uint targetPid;
@@ -189,6 +189,7 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
         expectedPlayer = new Vector2Int(self.Left, self.Top);
         frame = visible;
         requested = confirmed = 0;
+        waveHeartsPlayed = false;
         int closest = rootX < visible.center.x ? -1 : 1;
         if (!Choose(closest) && !Choose(-closest)) return false;
         return Align(self);
@@ -276,6 +277,12 @@ public sealed class AvatarWindowMoveController : MonoBehaviour
                 lastRequest = now;
                 requested = shift;
             }
+        }
+        // The wave starts at 1.84 s in PET_WINDOW_PUSH_WAVE, after hand contact.
+        if (!waveHeartsPlayed && confirmed > 0 && seconds >= 1.84f)
+        {
+            waveHeartsPlayed = true;
+            AvatarHeartEffects.Emit(animator, windows.targetCamera, AvatarHeartEffects.Reaction.WindowWave, side);
         }
         return state.normalizedTime < .985f;
     }

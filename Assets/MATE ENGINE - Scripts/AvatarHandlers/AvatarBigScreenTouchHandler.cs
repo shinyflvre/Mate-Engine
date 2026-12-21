@@ -16,13 +16,31 @@ public class AvatarBigScreenTouchHandler : MonoBehaviour
     private UniVRM10.VRM10SpringBoneCollider mouseSpringColliderVRM1;
     private static readonly int HairStrokeHash = Animator.StringToHash("HairStroke");
     private bool hasHairStrokeParam;
+    private bool trackingFace;
+    private Vector2 lastFacePoint;
+    private float strokeDistance;
+    private float nextFaceBurst;
 
 
     void Awake()
     {
         bigScreenHandler = GetComponent<AvatarBigScreenHandler>();
-        avatarAnimator = GetComponent<Animator>();
         mainCamera = Camera.main;
+        SetAnimator(GetComponent<Animator>());
+    }
+
+    void Start()
+    {
+        // Imported models receive their behaviours one at a time after Awake.
+        if (!bigScreenHandler) bigScreenHandler = GetComponent<AvatarBigScreenHandler>();
+        if (bigScreenHandler && bigScreenHandler.MainCamera) mainCamera = bigScreenHandler.MainCamera;
+        if (!avatarAnimator) SetAnimator(GetComponentInChildren<Animator>());
+    }
+
+    public void SetAnimator(Animator value)
+    {
+        avatarAnimator = value;
+        trackingFace = false;
         hasHairStrokeParam = avatarAnimator != null && AnimatorHasBool(avatarAnimator, "HairStroke");
     }
     void Update()
@@ -30,11 +48,12 @@ public class AvatarBigScreenTouchHandler : MonoBehaviour
         if (bigScreenHandler == null || avatarAnimator == null || mainCamera == null)
             return;
 
-        if (IsBigScreenActive())
+        if (bigScreenHandler.IsBigScreenActive)
         {
             if (Input.GetMouseButton(0))
             {
                 HandleSpringBoneTouch();
+                TrackFaceStroke(Input.mousePosition);
                 if (hasHairStrokeParam) avatarAnimator.SetBool(HairStrokeHash, true);
             }
             else
@@ -65,11 +84,40 @@ public class AvatarBigScreenTouchHandler : MonoBehaviour
     }
 
 
-    bool IsBigScreenActive()
+    void TrackFaceStroke(Vector2 mouse)
     {
-        var type = bigScreenHandler.GetType();
-        var field = type.GetField("isBigScreenActive", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        return field != null && (bool)field.GetValue(bigScreenHandler);
+        if (!bigScreenHandler.CanStrokeFace || MenuActions.IsReactionBlocked() ||
+            !mainCamera.pixelRect.Contains(mouse) ||
+            !AvatarHeartEffects.ProjectHead(avatarAnimator, mainCamera, out var center, out float unit))
+        {
+            trackingFace = false;
+            return;
+        }
+
+        // Match the projected face regardless of camera zoom and avatar height.
+        Vector2 offset = (mouse - center) / unit;
+        if (offset.x * offset.x / (.20f * .20f) + offset.y * offset.y / (.23f * .23f) > 1f)
+        {
+            trackingFace = false;
+            return;
+        }
+        if (!trackingFace)
+        {
+            trackingFace = true;
+            lastFacePoint = mouse;
+            strokeDistance = 0f;
+            return;
+        }
+
+        float delta = Vector2.Distance(lastFacePoint, mouse);
+        if (delta < 1f) return;
+        lastFacePoint = mouse;
+        if (Time.unscaledTime < nextFaceBurst) return;
+        strokeDistance += delta;
+        if (strokeDistance < Mathf.Clamp(.028f * unit, 4f, 35f)) return;
+        strokeDistance = 0f;
+        nextFaceBurst = Time.unscaledTime + .83f;
+        AvatarHeartEffects.Emit(avatarAnimator, mainCamera, AvatarHeartEffects.Reaction.FaceStroke, offset.x < 0f ? -1 : 1);
     }
 
     void HandleSpringBoneTouch()
@@ -142,6 +190,7 @@ public class AvatarBigScreenTouchHandler : MonoBehaviour
 
     void CleanupMouseCollider()
     {
+        trackingFace = false;
         if (mouseColliderObj != null)
         {
             // VRM0
