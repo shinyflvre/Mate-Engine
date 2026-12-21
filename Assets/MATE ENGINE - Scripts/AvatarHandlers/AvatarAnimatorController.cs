@@ -161,15 +161,17 @@ public class AvatarAnimatorController : MonoBehaviour
         idleTimer += Time.deltaTime;
         if (idleTimer > IDLE_SWITCH_TIME)
         {
-            idleTimer = 0f;
             int next = (idleState + 1) % totalIdleAnimations;
-            if (next == 0) animator.SetFloat(idleIndexParam, 0);
-            else
+            if (TryPlanIdleTransition(next, out float duration))
             {
+                idleTimer = 0f;
                 if (idleTransitionCoroutine != null) StopCoroutine(idleTransitionCoroutine);
-                idleTransitionCoroutine = StartCoroutine(SmoothIdleTransition(next));
+                if (next == 0 || duration <= 0f)
+                    animator.SetFloat(idleIndexParam, next);
+                else
+                    idleTransitionCoroutine = StartCoroutine(SmoothIdleTransition(next, duration));
+                idleState = next;
             }
-            idleState = next;
         }
         UpdateIdleStatus();
 
@@ -206,13 +208,49 @@ public class AvatarAnimatorController : MonoBehaviour
         }
     }
 
-    IEnumerator SmoothIdleTransition(int newIdle)
+    static bool TryGetIdleTurn(int index, out Vector2 turn)
+    {
+        switch (index)
+        {
+            case 1:  turn = new Vector2(.30f, .52f); return true;
+            case 12: turn = new Vector2(.30f, .44f); return true;
+            case 30: turn = new Vector2(.26f, .41f); return true;
+            default: turn = default; return false;
+        }
+    }
+
+    bool TryPlanIdleTransition(int next, out float duration)
+    {
+        duration = IDLE_TRANSITION_TIME;
+        if (enableHusbandoMode || (!TryGetIdleTurn(idleState, out var turn) && !TryGetIdleTurn(next, out turn)))
+            return true;
+
+        if (animator.IsInTransition(0)) return false;
+        var state = animator.GetCurrentAnimatorStateInfo(0);
+        if (!state.IsName("Base Layer.Idle"))
+        {
+            duration = 0f;
+            return true;
+        }
+
+        float phase = Mathf.Repeat(state.normalizedTime, 1f);
+        if (phase >= turn.x && phase < turn.y) return false;
+
+        const float spinRate = 1f / 10f;
+        float startRate = 1f / Mathf.Max(state.length, .001f);
+        float rate = Mathf.Max(spinRate, (startRate + spinRate) * .5f);
+        float speed = Mathf.Abs(animator.speed * state.speed * state.speedMultiplier);
+        float untilTurn = Mathf.Repeat(turn.x - phase, 1f);
+        return (duration + .05f) * speed * rate <= untilTurn;
+    }
+
+    IEnumerator SmoothIdleTransition(int newIdle, float duration)
     {
         float elapsed = 0f, start = animator.GetFloat(idleIndexParam);
-        while (elapsed < IDLE_TRANSITION_TIME)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            animator.SetFloat(idleIndexParam, Mathf.Lerp(start, newIdle, elapsed / IDLE_TRANSITION_TIME));
+            animator.SetFloat(idleIndexParam, Mathf.Lerp(start, newIdle, elapsed / duration));
             yield return null;
         }
         animator.SetFloat(idleIndexParam, newIdle);
