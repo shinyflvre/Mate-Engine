@@ -1,3 +1,57 @@
+# Source Code Updates Discontinued
+
+MateEngine's source code will no longer receive updates on this GitHub repository.
+
+This was not an easy decision for me. While I won't go into every detail behind this decision, I believe the community deserves an explanation.
+
+## Why Is Development Being Discontinued on GitHub?
+
+As of December 2026, I have had to file DMCA takedown requests against more than 182 different projects across the Microsoft Store, Steam, Epic Games, and several third-party platforms for unauthorized use of MateEngine's source code, assets, sounds, and other content protected under the MatePro v2 License.
+
+The license allows you to create mods, redistribute forks on platforms such as GitHub, and develop your own personalized versions of MateEngine, as long as you do not sell or monetize them. Voluntary donations are permitted.
+
+Unfortunately, MateEngine's source code has repeatedly been stolen and reused in commercial products. Over time, this continuous abuse has significantly discouraged me from publishing the source code of my projects.
+
+I recently discovered an unauthorized version of MateEngine on the Microsoft Store that generated thousands of dollars through a weekly subscription model. Taking down these projects often took weeks or even months.
+
+Additionally, some unauthorized copies contained malware, resulting in people falsely accusing me of distributing malicious software.
+
+## The Future of This Repository
+
+It was great to maintain a publicly available codebase that allowed developers to create Linux and macOS ports, script-based modifications, and personalized forks.
+
+Unfortunately, this chapter has to come to an end.
+
+MateEngine will receive one final update on GitHub (Version X4.2). After that, no further source code updates will be published.
+
+This decision is not motivated by greed, but by the repeated exploitation of my work, license violations, and the financial and reputational damage caused by unauthorized redistribution.
+
+This repository will remain publicly available as an archive. You are still welcome to:
+
+- Use MateEngine for free.
+- Learn from its source code.
+- Create modifications and personal forks.
+- Redistribute forks in accordance with the MatePro v2 License.
+
+## The Future of MateEngine
+
+Future updates will be available exclusively through the Steam version of MateEngine, which costs approximately $3–$6 USD, depending on your region.
+
+The Steam version will continue to receive active development, new features, bug fixes, and an improved Mod SDK that makes creating modifications even easier.
+
+Modding support is not going away.
+
+## What About the Promise to Keep MateEngine Free?
+
+I have kept that promise. The original MateEngine remains free and will continue to be publicly available.
+The actively developed Steam version, internally known as MateEngine 2, no longer uses the same codebase maintained in this repository.
+As announced on my Discord server approximately a year ago, MateEngine 2 will not be released as a free, publicly available source code project on GitHub. The legacy version will remain free, accessible, and available under its existing license.
+
+Thank you to everyone who has supported MateEngine, contributed to its development, and respected its license over the years.
+
+Thank you for understanding.
+
+
 # MateEngine for Linux (Unoffical)
 Github: https://github.com/Marksonthegamer/Mate-Engine-Linux-Port
 
