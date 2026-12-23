@@ -55,6 +55,9 @@ Thank you for understanding.
 # MateEngine for Linux (Unoffical)
 Github: https://github.com/Marksonthegamer/Mate-Engine-Linux-Port
 
+# MateEngine for MacOS (Unofficial)
+Github: https://github.com/CJackHwang/Mate-Engine-Mac-X
+
 # Support MateEngine on Steam!
 Buy on Steam: https://store.steampowered.com/app/3625270/MateEngine/
 Or use it for free here! Any Purchase on Steam will help Developement and future updates!
